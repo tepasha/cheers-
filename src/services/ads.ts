@@ -37,7 +37,11 @@ const publish = (info: { canRequestAds: boolean; privacyOptionsRequirementStatus
   listeners.forEach((listener) => listener());
 };
 
+/** Demo data on the local emulators (dev only, see services/firebase.ts): no ads, so store screenshots stay clean */
+const emulatorDemo = __DEV__ && !!Constants.expoConfig?.extra?.firebaseEmulatorHost;
+
 async function start() {
+  if (emulatorDemo) return;
   // gatherConsent fails offline or while no consent message is published; a choice saved earlier still counts then
   const info = await AdsConsent.gatherConsent().catch(() => AdsConsent.getConsentInfo());
   if (info.canRequestAds) await mobileAds().initialize();

@@ -29,3 +29,13 @@ Push у будь-яку гілку, тег або розклад не запус
 - Публікація протестованої збірки користувачам: [Promote to production](https://github.com/tepasha/cheers-/actions/workflows/promote.yml) → **Run workflow**. App Store review запускається в App Store Connect.
 
 Документація Expo: [оновлення через GitHub Actions](https://docs.expo.dev/eas-update/github-actions/), [змінні середовища](https://docs.expo.dev/eas/environment-variables/), [сумісність runtime](https://docs.expo.dev/eas-update/runtime-versions/).
+
+## Локальні емулятори з демо-даними (скриншоти для сторів)
+
+Офлайн-проєкт `demo-budmo` (Auth + Firestore + Functions на цьому комп'ютері, без реального Firebase). Потрібна Java 21+.
+
+1. `npm run emulators:demo`: збирає functions і запускає емулятори (`firebase.demo.json`).
+2. `npm run seed:demo`: стирає емулятори й заливає вигадані профілі в центрі Києва, столики, зустрічі та зашифровані чати. Демо-акаунт і пароль вказані в `scripts/seed-demo.mjs`.
+3. Запустіть застосунок з `FIREBASE_EMULATOR_HOST=127.0.0.1 npx expo start --dev-client`. На Android-емуляторі прокиньте порти: `adb reverse tcp:9099 tcp:9099`, те саме для `8080` і `5001`. Задайте GPS: `adb emu geo fix 30.5234 50.4501`.
+
+У цьому режимі (лише для dev-збірок) реклама не показується. Скриншоти лежать у `docs/store/screenshots/`.

@@ -1,7 +1,7 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import { initializeAuth, getAuth, getReactNativePersistence, type Auth } from 'firebase/auth';
-import { initializeFirestore, getFirestore, doc, getDocFromServer, type Firestore } from 'firebase/firestore';
-import { getFunctions } from 'firebase/functions';
+import { initializeAuth, getAuth, getReactNativePersistence, connectAuthEmulator, type Auth } from 'firebase/auth';
+import { initializeFirestore, getFirestore, connectFirestoreEmulator, doc, getDocFromServer, type Firestore } from 'firebase/firestore';
+import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 import { encryptedAsyncStorage } from '../store/keystore';
 import Constants from 'expo-constants';
 
@@ -19,7 +19,15 @@ interface FirebaseExtra {
   messagingSenderId?: string;
   firestoreDatabaseId?: string;
 }
-const extra = (Constants.expoConfig?.extra?.firebase ?? {}) as FirebaseExtra;
+/**
+ * Development only: FIREBASE_EMULATOR_HOST (app.config.ts → `extra.firebaseEmulatorHost`) points the app at the local
+ * Auth/Firestore/Functions emulators (`npm run emulators:demo`, seeded by `npm run seed:demo`). It then uses the
+ * `demo-budmo` project, which the emulators never forward to real Google services. Ignored in release builds.
+ */
+const emulatorHost = __DEV__ ? (Constants.expoConfig?.extra?.firebaseEmulatorHost as string | undefined) : undefined;
+export const EMULATOR_PROJECT = { apiKey: 'demo-key', projectId: 'demo-budmo', appId: '1:0:web:demo', firestoreDatabaseId: 'budmo-demo' } as const;
+
+const extra = (emulatorHost ? EMULATOR_PROJECT : Constants.expoConfig?.extra?.firebase ?? {}) as FirebaseExtra;
 
 // The database id is required too: firestore.rules and the Cloud Functions live in the named database (firebase.json),
 // so falling back to '(default)' would send every read and write to a database whose rules this repo never deploys
@@ -77,6 +85,17 @@ export const auth = authInstance;
 
 /** Callable Cloud Functions (functions/src/index.ts), deployed in the default region */
 export const functions = getFunctions(firebaseApp);
+
+if (emulatorHost) {
+  try {
+    connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true });
+    connectFirestoreEmulator(db, emulatorHost, 8080);
+    connectFunctionsEmulator(functions, emulatorHost, 5001);
+    console.warn(`[firebase] using the local emulators at ${emulatorHost} (project ${EMULATOR_PROJECT.projectId})`);
+  } catch {
+    // Already connected (Fast Refresh re-evaluates this module)
+  }
+}
 
 /** Resolves true when the Firestore backend answers, false when the client is offline */
 export async function testFirestoreConnection(): Promise<boolean> {
