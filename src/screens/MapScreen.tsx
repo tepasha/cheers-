@@ -1,11 +1,11 @@
 import { dialogs as Alert } from '../services/dialogs';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Circle, MapView, Marker, type Region } from '../components/map';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { colors, radius, spacing, typography } from '../theme';
-import { Avatar, Badge, Button, Card, Chip, IconButton, Row } from '../components/ui';
+import { Avatar, Badge, Button, Card, IconButton, Row } from '../components/ui';
 import { OfflineBanner, ScreenHeader } from '../components/shell';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectBuddies, selectHangouts, selectLocation } from '../store/selectors';
@@ -13,17 +13,23 @@ import { locationUpdated } from '../store/slices/locationSlice';
 import { joinHangout, openDirectChat } from '../store/thunks/social';
 import { removeFavoriteVenue, saveFavoriteVenue } from '../store/thunks/favorites';
 import { CATEGORY_CONFIG, GOOGLE_MAPS_VENUES, VenuePlace } from '../data/venuesData';
-import { PRESET_LOCATIONS, PresetLocation, formatDistance, calculateDistanceKm } from '../services/geoService';
+import { formatDistance, calculateDistanceKm } from '../services/geoService';
 import { requestDeviceLocation } from '../services/locationService';
-import { formatClock } from '../utils/time';
 import { analyticsService } from '../services/analyticsService';
 import { BuddyProfile, HangoutAlert } from '../types';
 import { useTr } from '../hooks/useT';
+import { useLoadWatchdog } from '../hooks/useLoadWatchdog';
+import { OopsView } from '../components/OopsView';
+import { goHome } from '../navigation/ref';
+import { buildErrorReport } from '../services/support';
 
 type Selection =
   | { kind: 'venue'; venue: VenuePlace }
   | { kind: 'buddy'; buddy: BuddyProfile }
   | { kind: 'hangout'; hangout: HangoutAlert };
+
+/** A map that has not drawn its tiles by then is treated as broken (refused API key, no Maps SDK): see useLoadWatchdog */
+const MAP_LOAD_TIMEOUT_MS = 15_000;
 
 const regionFor = (lat: number, lng: number): Region => ({ latitude: lat, longitude: lng, latitudeDelta: 0.03, longitudeDelta: 0.03 });
 
@@ -41,25 +47,12 @@ export const MapScreen = () => {
   const currentHangout = selected?.kind === 'hangout' ? hangouts.find((h) => h.id === selected.hangout.id) : undefined;
   const selection: Selection | null = selected?.kind === 'hangout' ? (currentHangout ? { kind: 'hangout', hangout: currentHangout } : null) : selected;
   const [locating, setLocating] = useState(false);
+  const mapLoad = useLoadWatchdog(MAP_LOAD_TIMEOUT_MS);
+  const lang = useAppSelector((s) => s.settings.language);
 
   const favoriteIds = useMemo(() => new Set(favorites.map((f) => f.id)), [favorites]);
 
   const goTo = useCallback((lat: number, lng: number) => mapRef.current?.animateToRegion(regionFor(lat, lng), 500), []);
-
-  const pickPreset = (p: PresetLocation) => {
-    dispatch(
-      locationUpdated({
-        lat: p.lat,
-        lng: p.lng,
-        locationName: p.name,
-        accuracyMeters: 10,
-        lastUpdated: formatClock(),
-        isSimulated: true,
-        status: 'active',
-      })
-    );
-    goTo(p.lat, p.lng);
-  };
 
   const useGps = async () => {
     setLocating(true);
@@ -97,15 +90,20 @@ export const MapScreen = () => {
         right={<IconButton icon="crosshair" label={tr('Моя геолокація')} active={!location.isSimulated} onPress={useGps} />}
       />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.presets}>
-        {PRESET_LOCATIONS.map((p) => (
-          <Chip key={p.id} label={p.name} selected={location.isSimulated && location.locationName === p.name} onPress={() => pickPreset(p)} />
-        ))}
-      </ScrollView>
-
+      {mapLoad.failed ? (
+        <OopsView
+          lang={lang}
+          message={tr('Не вдалося завантажити мапу. Перевірте інтернет і спробуйте ще раз. Людей і столики поруч видно на вкладках «Пошук» і «Кличі».')}
+          onRetry={mapLoad.retry}
+          onHome={goHome}
+          report={buildErrorReport({ where: 'MapScreen', description: `Map tiles did not load within ${MAP_LOAD_TIMEOUT_MS / 1000} s (Google Maps API key refused or no connection)` })}
+        />
+      ) : (
       <View style={{ flex: 1 }}>
         <MapView
+          key={mapLoad.attempt}
           ref={mapRef}
+          onMapLoaded={mapLoad.markLoaded}
           style={StyleSheet.absoluteFill}
           initialRegion={regionFor(location.lat, location.lng)}
           userInterfaceStyle="dark"
@@ -217,6 +215,7 @@ export const MapScreen = () => {
           </View>
         )}
       </View>
+      )}
     </SafeAreaView>
   );
 };
@@ -258,7 +257,6 @@ const VenueDetail = ({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  presets: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   detail: { position: 'absolute', left: spacing.md, right: spacing.md, bottom: spacing.md },
   locating: { position: 'absolute', top: spacing.md, alignSelf: 'center', borderRadius: radius.pill },
 });

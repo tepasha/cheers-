@@ -21,10 +21,10 @@ import { LegalLinks } from '../components/LegalLinks';
 import { AppleSignInButton } from '../components/AppleSignInButton';
 import { isAppleSignInAvailable } from '../services/appleSignIn';
 import { isGoogleSignInConfigured } from '../services/googleSignIn';
-import Constants from 'expo-constants';
+import { supportContacts } from '../services/support';
+import { primarySupportLink } from '../logic/support';
 
-const supportEmail = Constants.expoConfig?.extra?.support?.email;
-const SUPPORT_URI = typeof supportEmail === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail) ? `mailto:${supportEmail}` : undefined;
+const SUPPORT_URI = primarySupportLink(supportContacts);
 
 type Mode = 'login' | 'register';
 
@@ -262,7 +262,7 @@ export const AuthScreen = () => {
           </Text>
         )}
         <LegalLinks />
-        {SUPPORT_URI && <Button label={tr('Підтримка')} variant="ghost" icon="mail" small onPress={() => Linking.openURL(SUPPORT_URI)} style={{ marginTop: spacing.sm }} />}
+        {SUPPORT_URI && <Button label={tr('Підтримка')} variant="ghost" icon={supportContacts.url ? 'send' : 'mail'} small onPress={() => Linking.openURL(SUPPORT_URI)} style={{ marginTop: spacing.sm }} />}
       </ScrollView>
     </KeyboardAvoidingView>
   );

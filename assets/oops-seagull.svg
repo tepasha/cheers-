@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- Budmo! crest seagull for error screens: navy shield, white gull with a yellow wing, wheat, beer mug.
+       "Oops" twist: a question mark instead of the cross, an open beak and a tipped-over mug. -->
+  <defs>
+    <clipPath id="shield">
+      <path d="M120 16 C146 28 172 32 202 28 L202 118 C202 166 170 196 120 224 C70 196 38 166 38 118 L38 28 C68 32 94 28 120 16 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- shield -->
+  <path d="M120 16 C146 28 172 32 202 28 L202 118 C202 166 170 196 120 224 C70 196 38 166 38 118 L38 28 C68 32 94 28 120 16 Z" fill="#0d3b72"/>
+
+  <g clip-path="url(#shield)">
+    <!-- water band with the yellow sash -->
+    <rect x="30" y="180" width="180" height="16" fill="#3ea6f2"/>
+    <path d="M96 180 L112 180 L136 214 L120 214 Z" fill="#f6c21c"/>
+  </g>
+
+  <!-- question mark (in place of the cross) -->
+  <path d="M113 40 C113 32 127 32 127 40 C127 46 120 46 120 52" fill="none" stroke="#f6c21c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="120" cy="59" r="2.8" fill="#f6c21c"/>
+
+  <!-- wheat, left -->
+  <g fill="#f6c21c">
+    <rect x="66.5" y="66" width="3" height="40" rx="1.5"/>
+    <ellipse cx="60" cy="72" rx="9" ry="4.5" transform="rotate(35 60 72)"/>
+    <ellipse cx="76" cy="72" rx="9" ry="4.5" transform="rotate(-35 76 72)"/>
+    <ellipse cx="60" cy="84" rx="9" ry="4.5" transform="rotate(35 60 84)"/>
+    <ellipse cx="76" cy="84" rx="9" ry="4.5" transform="rotate(-35 76 84)"/>
+    <ellipse cx="60" cy="96" rx="9" ry="4.5" transform="rotate(35 60 96)"/>
+    <ellipse cx="76" cy="96" rx="9" ry="4.5" transform="rotate(-35 76 96)"/>
+  </g>
+
+  <!-- wheat, right -->
+  <g fill="#f6c21c">
+    <rect x="170.5" y="56" width="3" height="66" rx="1.5"/>
+    <ellipse cx="172" cy="54" rx="4" ry="9"/>
+    <ellipse cx="164" cy="74" rx="9" ry="4.5" transform="rotate(35 164 74)"/>
+    <ellipse cx="180" cy="74" rx="9" ry="4.5" transform="rotate(-35 180 74)"/>
+    <ellipse cx="164" cy="87" rx="9" ry="4.5" transform="rotate(35 164 87)"/>
+    <ellipse cx="180" cy="87" rx="9" ry="4.5" transform="rotate(-35 180 87)"/>
+    <ellipse cx="164" cy="100" rx="9" ry="4.5" transform="rotate(35 164 100)"/>
+    <ellipse cx="180" cy="100" rx="9" ry="4.5" transform="rotate(-35 180 100)"/>
+  </g>
+
+  <!-- tipped-over mug with foam spilling to the left -->
+  <g transform="rotate(-24 72 168)">
+    <path d="M86 146 C98 146 98 166 86 166" fill="none" stroke="#f6c21c" stroke-width="5"/>
+    <rect x="56" y="140" width="30" height="34" rx="3" fill="#f6c21c"/>
+    <rect x="62" y="147" width="4" height="21" rx="2" fill="#0d3b72"/>
+    <rect x="70" y="147" width="4" height="21" rx="2" fill="#0d3b72"/>
+    <rect x="78" y="147" width="4" height="21" rx="2" fill="#0d3b72"/>
+    <circle cx="61" cy="137" r="7" fill="#ffffff"/>
+    <circle cx="72" cy="133" r="8" fill="#ffffff"/>
+    <circle cx="83" cy="137" r="6" fill="#ffffff"/>
+  </g>
+  <circle cx="54" cy="150" r="4" fill="#ffffff"/>
+  <circle cx="50" cy="160" r="2.6" fill="#ffffff"/>
+
+  <!-- legs -->
+  <g stroke="#f6c21c" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M114 158 L112 180"/>
+    <path d="M128 158 L131 180"/>
+    <path d="M103 181 L120 181"/>
+    <path d="M123 181 L140 181"/>
+  </g>
+
+  <!-- seagull body (white) -->
+  <path d="M124 64 C137 64 144 74 142 86 C140 98 132 104 132 116 C132 128 146 136 146 150 C146 162 134 168 120 167 C106 166 98 156 100 142 C102 124 112 112 112 98 C112 90 108 82 110 74 C112 68 117 64 124 64 Z" fill="#ffffff"/>
+
+  <!-- wing (yellow) with a navy outline so it reads against the white breast -->
+  <path d="M132 112 C154 112 172 132 182 166 C160 166 136 158 126 142 C118 130 120 114 132 112 Z" fill="#f6c21c" stroke="#0d3b72" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- open beak: surprised -->
+  <path d="M112 74 L90 66 L96 76 Z" fill="#f6c21c"/>
+  <path d="M112 79 L91 84 L97 76 Z" fill="#f6c21c"/>
+  <path d="M112 74 L96 76 L112 79 Z" fill="#0d3b72"/>
+
+  <!-- eye and a worried brow -->
+  <circle cx="124" cy="76" r="4" fill="#0d3b72"/>
+  <circle cx="125.4" cy="74.6" r="1.3" fill="#ffffff"/>
+  <path d="M117 67 Q124 63 131 68" fill="none" stroke="#0d3b72" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- shield rim on top -->
+  <path d="M120 16 C146 28 172 32 202 28 L202 118 C202 166 170 196 120 224 C70 196 38 166 38 118 L38 28 C68 32 94 28 120 16 Z" fill="none" stroke="#f6c21c" stroke-width="8" stroke-linejoin="round"/>
+</svg>

@@ -560,7 +560,6 @@ export const en: Record<string, string> = {
   "Вхід через Google не налаштовано (потрібен GOOGLE_WEB_CLIENT_ID)": "Google sign-in is not configured (GOOGLE_WEB_CLIENT_ID is required)",
   "Вхід через Google працює лише в зібраному застосунку, не в Expo Go": "Google sign-in only works in a built app, not in Expo Go",
   "Потрібні служби Google Play": "Google Play services are required",
-  "Щось пішло не так": "Something went wrong",
   "Застосунок натрапив на помилку. Ваші дані збережені, спробуйте ще раз.": "The app ran into an error. Your data is safe, please try again.",
   "Спробувати ще раз": "Try again",
   "Профіль, улюблені заклади, друзі, блокування, ваші столики й зустрічі та приватні дані будуть видалені без можливості відновлення. Надіслані повідомлення залишаться в чатах у зашифрованому вигляді, але без вашого імені та фото.": "Your profile, favourite places, friends, blocks, your tables and meetups and your private data will be deleted permanently. Messages you sent stay in the chats, encrypted, but without your name and photo.",
@@ -576,4 +575,10 @@ export const en: Record<string, string> = {
   "Підтвердити через Apple і видалити": "Confirm with Apple and delete",
   "Щоб підтвердити, що це ви, увійдіть через Apple ще раз.": "To confirm it is you, sign in with Apple once more.",
   "Підтримати розробника 🍺": "Support the developer 🍺",
+  "Упс, щось пішло не так": "Oops, something went wrong",
+  "Цей екран натрапив на помилку. Ваші дані збережені: спробуйте ще раз або поверніться на головну.": "This screen ran into an error. Your data is safe: try again or go back to the main screen.",
+  "На головну": "To the main screen",
+  "Не вдалося завантажити мапу. Перевірте інтернет і спробуйте ще раз. Людей і столики поруч видно на вкладках «Пошук» і «Кличі».": "Couldn't load the map. Check your connection and try again. People and tables nearby are on the Discover and Hangouts tabs.",
+  "Скопіювати помилку": "Copy error",
+  "Помилка в застосунку «Будьмо!»": "Error in the Budmo! app",
 };

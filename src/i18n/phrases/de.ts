@@ -560,7 +560,6 @@ export const de: Record<string, string> = {
   "Вхід через Google не налаштовано (потрібен GOOGLE_WEB_CLIENT_ID)": "Google-Anmeldung ist nicht konfiguriert (GOOGLE_WEB_CLIENT_ID erforderlich)",
   "Вхід через Google працює лише в зібраному застосунку, не в Expo Go": "Google-Anmeldung funktioniert nur in einer gebauten App, nicht in Expo Go",
   "Потрібні служби Google Play": "Google-Play-Dienste sind erforderlich",
-  "Щось пішло не так": "Etwas ist schiefgelaufen",
   "Застосунок натрапив на помилку. Ваші дані збережені, спробуйте ще раз.": "In der App ist ein Fehler aufgetreten. Deine Daten sind sicher, bitte versuche es erneut.",
   "Спробувати ще раз": "Erneut versuchen",
   "Профіль, улюблені заклади, друзі, блокування, ваші столики й зустрічі та приватні дані будуть видалені без можливості відновлення. Надіслані повідомлення залишаться в чатах у зашифрованому вигляді, але без вашого імені та фото.": "Dein Profil, deine Lieblingsorte, Freunde, Blockierungen, deine Tische und Treffen sowie deine privaten Daten werden endgültig gelöscht. Gesendete Nachrichten bleiben verschlüsselt in den Chats, aber ohne deinen Namen und dein Foto.",
@@ -576,4 +575,10 @@ export const de: Record<string, string> = {
   "Підтвердити через Apple і видалити": "Mit Apple bestätigen und löschen",
   "Щоб підтвердити, що це ви, увійдіть через Apple ще раз.": "Um zu bestätigen, dass du es bist, melde dich noch einmal mit Apple an.",
   "Підтримати розробника 🍺": "Den Entwickler unterstützen 🍺",
+  "Упс, щось пішло не так": "Hoppla, etwas ist schiefgelaufen",
+  "Цей екран натрапив на помилку. Ваші дані збережені: спробуйте ще раз або поверніться на головну.": "Auf diesem Bildschirm ist ein Fehler aufgetreten. Deine Daten sind sicher: Versuche es erneut oder kehre zum Startbildschirm zurück.",
+  "На головну": "Zum Startbildschirm",
+  "Не вдалося завантажити мапу. Перевірте інтернет і спробуйте ще раз. Людей і столики поруч видно на вкладках «Пошук» і «Кличі».": "Die Karte konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut. Leute und Tische in der Nähe findest du in den Tabs Entdecken und Treffen.",
+  "Скопіювати помилку": "Fehler kopieren",
+  "Помилка в застосунку «Будьмо!»": "Fehler in der Budmo!-App",
 };

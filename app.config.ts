@@ -6,6 +6,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * Dynamic Expo config on top of app.json. Keys come from the environment (a local `.env`, or EAS environment
  * variables for cloud builds), never from files in the repository:
  *   FIREBASE_*            Firebase web config, handed to the app through `extra.firebase`
+ *   FIREBASE_EMULATOR_HOST  Dev only: use the local emulators (`npm run emulators:demo`) instead of FIREBASE_*
  *   GOOGLE_MAPS_API_KEY   Google Maps SDK key for the Android build (iOS uses Apple Maps)
  *   PRIVACY_POLICY_URL, TERMS_URL  Public https pages the stores require; the app links to them (LegalLinks)
  *   GOOGLE_WEB_CLIENT_ID  Web OAuth client of the Firebase project (falls back to FIREBASE_OAUTH_CLIENT_ID); needed for Google sign-in
@@ -181,8 +182,11 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
         banner: { android: clean(env.ADMOB_ANDROID_BANNER_ID), ios: clean(env.ADMOB_IOS_BANNER_ID) },
         inline: { android: clean(env.ADMOB_ANDROID_INLINE_ID), ios: clean(env.ADMOB_IOS_INLINE_ID) },
       },
-      // DONATION_URL overrides the developer's monobank jar (the "Support the developer" button in Profile)
-      support: { email: clean(env.SUPPORT_EMAIL), url: clean(env.SUPPORT_URL), donationUrl: clean(env.DONATION_URL) ?? 'https://send.monobank.ua/jar/budmo' },
+      // DONATION_URL overrides the developer's monobank jar (the "Support the developer" button in Profile).
+      // SUPPORT_URL overrides the Telegram support bot; it is preferred over SUPPORT_EMAIL wherever one contact is shown
+      support: { email: clean(env.SUPPORT_EMAIL), url: clean(env.SUPPORT_URL) ?? 'https://t.me/cheers_support_bot', donationUrl: clean(env.DONATION_URL) ?? 'https://send.monobank.ua/jar/budmo' },
+      // Development only (ignored when __DEV__ is false): host of the local Firebase emulators, see services/firebase.ts
+      ...(clean(env.FIREBASE_EMULATOR_HOST) && env.EAS_BUILD !== 'true' ? { firebaseEmulatorHost: clean(env.FIREBASE_EMULATOR_HOST) } : {}),
       legal: { privacyPolicyUrl: clean(env.PRIVACY_POLICY_URL), termsUrl: clean(env.TERMS_URL) },
       firebase: {
         apiKey: clean(env.FIREBASE_API_KEY),
