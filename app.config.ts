@@ -182,8 +182,9 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
         banner: { android: clean(env.ADMOB_ANDROID_BANNER_ID), ios: clean(env.ADMOB_IOS_BANNER_ID) },
         inline: { android: clean(env.ADMOB_ANDROID_INLINE_ID), ios: clean(env.ADMOB_IOS_INLINE_ID) },
       },
-      // DONATION_URL overrides the developer's monobank jar (the "Support the developer" button in Profile)
-      support: { email: clean(env.SUPPORT_EMAIL), url: clean(env.SUPPORT_URL), donationUrl: clean(env.DONATION_URL) ?? 'https://send.monobank.ua/jar/budmo' },
+      // DONATION_URL overrides the developer's monobank jar (the "Support the developer" button in Profile).
+      // SUPPORT_URL overrides the Telegram support bot; it is preferred over SUPPORT_EMAIL wherever one contact is shown
+      support: { email: clean(env.SUPPORT_EMAIL), url: clean(env.SUPPORT_URL) ?? 'https://t.me/cheers_support_bot', donationUrl: clean(env.DONATION_URL) ?? 'https://send.monobank.ua/jar/budmo' },
       // Development only (ignored when __DEV__ is false): host of the local Firebase emulators, see services/firebase.ts
       ...(clean(env.FIREBASE_EMULATOR_HOST) && env.EAS_BUILD !== 'true' ? { firebaseEmulatorHost: clean(env.FIREBASE_EMULATOR_HOST) } : {}),
       legal: { privacyPolicyUrl: clean(env.PRIVACY_POLICY_URL), termsUrl: clean(env.TERMS_URL) },

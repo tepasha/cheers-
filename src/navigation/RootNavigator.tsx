@@ -34,16 +34,16 @@ import { auth } from '../services/firebase';
 import { handleFirebaseUser, logout } from '../store/thunks/auth';
 
 // Every screen has its own error boundary: a crash shows the "Oops" page in place of that screen, the tabs stay usable
-const DiscoverScreen = withScreenBoundary(DiscoverScreenRaw, goHome);
-const MapScreen = withScreenBoundary(MapScreenRaw, goHome);
-const HangoutsScreen = withScreenBoundary(HangoutsScreenRaw, goHome);
-const FriendsScreen = withScreenBoundary(FriendsScreenRaw, goHome);
-const ChatsScreen = withScreenBoundary(ChatsScreenRaw, goHome);
-const ProfileScreen = withScreenBoundary(ProfileScreenRaw, goHome);
-const ChatRoomScreen = withScreenBoundary(ChatRoomScreenRaw, goHome);
-const NotificationsScreen = withScreenBoundary(NotificationsScreenRaw, goHome);
-const ToastsScreen = withScreenBoundary(ToastsScreenRaw, goHome);
-const BlockedUsersScreen = withScreenBoundary(BlockedUsersScreenRaw, goHome);
+const DiscoverScreen = withScreenBoundary(DiscoverScreenRaw, 'DiscoverScreen', goHome);
+const MapScreen = withScreenBoundary(MapScreenRaw, 'MapScreen', goHome);
+const HangoutsScreen = withScreenBoundary(HangoutsScreenRaw, 'HangoutsScreen', goHome);
+const FriendsScreen = withScreenBoundary(FriendsScreenRaw, 'FriendsScreen', goHome);
+const ChatsScreen = withScreenBoundary(ChatsScreenRaw, 'ChatsScreen', goHome);
+const ProfileScreen = withScreenBoundary(ProfileScreenRaw, 'ProfileScreen', goHome);
+const ChatRoomScreen = withScreenBoundary(ChatRoomScreenRaw, 'ChatRoomScreen', goHome);
+const NotificationsScreen = withScreenBoundary(NotificationsScreenRaw, 'NotificationsScreen', goHome);
+const ToastsScreen = withScreenBoundary(ToastsScreenRaw, 'ToastsScreen', goHome);
+const BlockedUsersScreen = withScreenBoundary(BlockedUsersScreenRaw, 'BlockedUsersScreen', goHome);
 
 const Tab = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();

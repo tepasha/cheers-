@@ -579,4 +579,6 @@ export const pl: Record<string, string> = {
   "Цей екран натрапив на помилку. Ваші дані збережені: спробуйте ще раз або поверніться на головну.": "Na tym ekranie wystąpił błąd. Twoje dane są bezpieczne: spróbuj ponownie lub wróć na ekran główny.",
   "На головну": "Na ekran główny",
   "Не вдалося завантажити мапу. Перевірте інтернет і спробуйте ще раз. Людей і столики поруч видно на вкладках «Пошук» і «Кличі».": "Nie udało się wczytać mapy. Sprawdź internet i spróbuj ponownie. Osoby i stoliki w pobliżu znajdziesz w zakładkach Odkrywaj i Spotkania.",
+  "Скопіювати помилку": "Kopiuj błąd",
+  "Помилка в застосунку «Будьмо!»": "Błąd w aplikacji Budmo!",
 };

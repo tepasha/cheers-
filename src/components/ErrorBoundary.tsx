@@ -4,6 +4,7 @@ import { useAppSelector } from '../store/hooks';
 import type { AppLanguage } from '../types';
 import { OopsView } from './OopsView';
 import { captureException } from '../services/telemetry';
+import { buildErrorReport } from '../services/support';
 
 interface Props {
   lang: AppLanguage;
@@ -11,11 +12,14 @@ interface Props {
   scope: 'app' | 'screen';
   /** Screen scope only: leave the broken screen for the first tab */
   onHome?: () => void;
+  /** Name for the error report: the screen ("MapScreen"); the app scope reports "app" */
+  where?: string;
   children: React.ReactNode;
 }
 
 interface State {
   error: Error | null;
+  componentStack?: string | null;
   /** Bumped on retry: the subtree is mounted afresh (for the app scope including the navigator, so it starts from the first tab) */
   attempt: number;
 }
@@ -34,10 +38,11 @@ export class Boundary extends React.Component<Props, State> {
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     captureException(error);
+    this.setState({ componentStack: info.componentStack });
     console.error(`[ErrorBoundary:${this.props.scope}] render failed:`, error, info.componentStack);
   }
 
-  private retry = () => this.setState((s) => ({ error: null, attempt: s.attempt + 1 }));
+  private retry = () => this.setState((s) => ({ error: null, componentStack: null, attempt: s.attempt + 1 }));
 
   private home = () => {
     this.retry();
@@ -45,19 +50,20 @@ export class Boundary extends React.Component<Props, State> {
   };
 
   render() {
-    const { lang, scope, onHome, children } = this.props;
-    if (!this.state.error) return <React.Fragment key={this.state.attempt}>{children}</React.Fragment>;
+    const { lang, scope, onHome, where, children } = this.props;
+    const { error, componentStack } = this.state;
+    if (!error) return <React.Fragment key={this.state.attempt}>{children}</React.Fragment>;
     return (
       <OopsView
-        title={tr('Упс, щось пішло не так', lang)}
+        lang={lang}
         message={
           scope === 'app'
             ? tr('Застосунок натрапив на помилку. Ваші дані збережені, спробуйте ще раз.', lang)
             : tr('Цей екран натрапив на помилку. Ваші дані збережені: спробуйте ще раз або поверніться на головну.', lang)
         }
-        retryLabel={tr('Спробувати ще раз', lang)}
         onRetry={this.retry}
-        {...(scope === 'screen' && onHome ? { secondaryLabel: tr('На головну', lang), onSecondary: this.home } : {})}
+        onHome={scope === 'screen' && onHome ? this.home : undefined}
+        report={buildErrorReport({ where: where ?? scope, error, componentStack })}
       />
     );
   }
@@ -70,18 +76,21 @@ export function ErrorBoundary({ children }: { children: React.ReactNode }) {
 }
 
 /** One screen's boundary: a crash there shows the Oops page in place of that screen only */
-export function ScreenErrorBoundary({ children, onHome }: { children: React.ReactNode; onHome?: () => void }) {
+export function ScreenErrorBoundary({ children, onHome, where }: { children: React.ReactNode; onHome?: () => void; where?: string }) {
   const lang = useAppSelector((s) => s.settings.language);
-  return <Boundary lang={lang} scope="screen" onHome={onHome}>{children}</Boundary>;
+  return <Boundary lang={lang} scope="screen" onHome={onHome} where={where}>{children}</Boundary>;
 }
 
-/** Wraps a navigator screen component in its own boundary ("To the main screen" opens the first tab) */
-export function withScreenBoundary<P extends object>(Screen: React.ComponentType<P>, onHome?: () => void): React.ComponentType<P> {
+/**
+ * Wraps a navigator screen component in its own boundary ("To the main screen" opens the first tab). `name` goes into
+ * the error report; passed explicitly because release builds minify function names.
+ */
+export function withScreenBoundary<P extends object>(Screen: React.ComponentType<P>, name: string, onHome?: () => void): React.ComponentType<P> {
   const Wrapped = (props: P) => (
-    <ScreenErrorBoundary onHome={onHome}>
+    <ScreenErrorBoundary onHome={onHome} where={name}>
       <Screen {...props} />
     </ScreenErrorBoundary>
   );
-  Wrapped.displayName = `withScreenBoundary(${Screen.displayName ?? Screen.name ?? 'Screen'})`;
+  Wrapped.displayName = `withScreenBoundary(${name})`;
   return Wrapped;
 }
