@@ -560,7 +560,6 @@ export const pl: Record<string, string> = {
   "Вхід через Google не налаштовано (потрібен GOOGLE_WEB_CLIENT_ID)": "Logowanie przez Google nie jest skonfigurowane (wymagany GOOGLE_WEB_CLIENT_ID)",
   "Вхід через Google працює лише в зібраному застосунку, не в Expo Go": "Logowanie przez Google działa tylko w zbudowanej aplikacji, nie w Expo Go",
   "Потрібні служби Google Play": "Wymagane usługi Google Play",
-  "Щось пішло не так": "Coś poszło nie tak",
   "Застосунок натрапив на помилку. Ваші дані збережені, спробуйте ще раз.": "W aplikacji wystąpił błąd. Twoje dane są bezpieczne, spróbuj ponownie.",
   "Спробувати ще раз": "Spróbuj ponownie",
   "Профіль, улюблені заклади, друзі, блокування, ваші столики й зустрічі та приватні дані будуть видалені без можливості відновлення. Надіслані повідомлення залишаться в чатах у зашифрованому вигляді, але без вашого імені та фото.": "Twój profil, ulubione miejsca, znajomi, blokady, Twoje stoliki i spotkania oraz dane prywatne zostaną trwale usunięte. Wysłane wiadomości pozostaną w czatach w postaci zaszyfrowanej, ale bez Twojego imienia i zdjęcia.",
@@ -576,4 +575,8 @@ export const pl: Record<string, string> = {
   "Підтвердити через Apple і видалити": "Potwierdź przez Apple i usuń",
   "Щоб підтвердити, що це ви, увійдіть через Apple ще раз.": "Aby potwierdzić, że to Ty, zaloguj się ponownie przez Apple.",
   "Підтримати розробника 🍺": "Wesprzyj twórcę 🍺",
+  "Упс, щось пішло не так": "Ups, coś poszło nie tak",
+  "Цей екран натрапив на помилку. Ваші дані збережені: спробуйте ще раз або поверніться на головну.": "Na tym ekranie wystąpił błąd. Twoje dane są bezpieczne: spróbuj ponownie lub wróć na ekran główny.",
+  "На головну": "Na ekran główny",
+  "Не вдалося завантажити мапу. Перевірте інтернет і спробуйте ще раз. Людей і столики поруч видно на вкладках «Пошук» і «Кличі».": "Nie udało się wczytać mapy. Sprawdź internet i spróbuj ponownie. Osoby i stoliki w pobliżu znajdziesz w zakładkach Odkrywaj i Spotkania.",
 };

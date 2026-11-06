@@ -19,11 +19,17 @@ import { formatClock } from '../utils/time';
 import { analyticsService } from '../services/analyticsService';
 import { BuddyProfile, HangoutAlert } from '../types';
 import { useTr } from '../hooks/useT';
+import { useLoadWatchdog } from '../hooks/useLoadWatchdog';
+import { OopsView } from '../components/OopsView';
+import { goHome } from '../navigation/ref';
 
 type Selection =
   | { kind: 'venue'; venue: VenuePlace }
   | { kind: 'buddy'; buddy: BuddyProfile }
   | { kind: 'hangout'; hangout: HangoutAlert };
+
+/** A map that has not drawn its tiles by then is treated as broken (refused API key, no Maps SDK): see useLoadWatchdog */
+const MAP_LOAD_TIMEOUT_MS = 15_000;
 
 const regionFor = (lat: number, lng: number): Region => ({ latitude: lat, longitude: lng, latitudeDelta: 0.03, longitudeDelta: 0.03 });
 
@@ -41,6 +47,7 @@ export const MapScreen = () => {
   const currentHangout = selected?.kind === 'hangout' ? hangouts.find((h) => h.id === selected.hangout.id) : undefined;
   const selection: Selection | null = selected?.kind === 'hangout' ? (currentHangout ? { kind: 'hangout', hangout: currentHangout } : null) : selected;
   const [locating, setLocating] = useState(false);
+  const mapLoad = useLoadWatchdog(MAP_LOAD_TIMEOUT_MS);
 
   const favoriteIds = useMemo(() => new Set(favorites.map((f) => f.id)), [favorites]);
 
@@ -103,9 +110,21 @@ export const MapScreen = () => {
         ))}
       </ScrollView>
 
+      {mapLoad.failed ? (
+        <OopsView
+          title={tr('Упс, щось пішло не так')}
+          message={tr('Не вдалося завантажити мапу. Перевірте інтернет і спробуйте ще раз. Людей і столики поруч видно на вкладках «Пошук» і «Кличі».')}
+          retryLabel={tr('Спробувати ще раз')}
+          onRetry={mapLoad.retry}
+          secondaryLabel={tr('На головну')}
+          onSecondary={goHome}
+        />
+      ) : (
       <View style={{ flex: 1 }}>
         <MapView
+          key={mapLoad.attempt}
           ref={mapRef}
+          onMapLoaded={mapLoad.markLoaded}
           style={StyleSheet.absoluteFill}
           initialRegion={regionFor(location.lat, location.lng)}
           userInterfaceStyle="dark"
@@ -217,6 +236,7 @@ export const MapScreen = () => {
           </View>
         )}
       </View>
+      )}
     </SafeAreaView>
   );
 };

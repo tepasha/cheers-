@@ -16,3 +16,8 @@ export function navigateFromNotification(n: PushNotificationItem): void {
     navigationRef.navigate('Tabs', { screen: 'Friends' });
   }
 }
+
+/** Leaves whatever screen is open for the first tab (the "To the main screen" button of a crashed screen) */
+export function goHome(): void {
+  if (navigationRef.isReady()) navigationRef.navigate('Tabs', { screen: 'Discover' });
+}

@@ -1,29 +1,31 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '../services/i18nService';
 import { useAppSelector } from '../store/hooks';
-import { colors, spacing } from '../theme';
 import type { AppLanguage } from '../types';
-import { Button } from './ui';
+import { OopsView } from './OopsView';
 import { captureException } from '../services/telemetry';
 
 interface Props {
   lang: AppLanguage;
+  /** Where the boundary sits: the whole app, or one screen (the tab bar and the rest of the app stay usable) */
+  scope: 'app' | 'screen';
+  /** Screen scope only: leave the broken screen for the first tab */
+  onHome?: () => void;
   children: React.ReactNode;
 }
 
 interface State {
   error: Error | null;
-  /** Bumped on retry: the subtree is mounted afresh (including the navigator, so it starts from the first tab) */
+  /** Bumped on retry: the subtree is mounted afresh (for the app scope including the navigator, so it starts from the first tab) */
   attempt: number;
 }
 
 /**
  * Last line of defence for render errors: without it, one exception anywhere in the tree unmounts the whole app and
  * a release build closes. Data from other users is validated where it is read (logic/cloudData), so reaching this
- * screen means a bug, not bad input; the person can carry on with a fresh tree.
+ * screen means a bug, not bad input; the person can carry on with a fresh tree. Shows the "Oops" page (OopsView).
  */
-class Boundary extends React.Component<Props, State> {
+export class Boundary extends React.Component<Props, State> {
   state: State = { error: null, attempt: 0 };
 
   static getDerivedStateFromError(error: Error): Partial<State> {
@@ -32,34 +34,54 @@ class Boundary extends React.Component<Props, State> {
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     captureException(error);
-    console.error('[ErrorBoundary] render failed:', error, info.componentStack);
+    console.error(`[ErrorBoundary:${this.props.scope}] render failed:`, error, info.componentStack);
   }
 
   private retry = () => this.setState((s) => ({ error: null, attempt: s.attempt + 1 }));
 
+  private home = () => {
+    this.retry();
+    this.props.onHome?.();
+  };
+
   render() {
-    const { lang, children } = this.props;
+    const { lang, scope, onHome, children } = this.props;
     if (!this.state.error) return <React.Fragment key={this.state.attempt}>{children}</React.Fragment>;
     return (
-      <View style={styles.root} accessibilityRole="alert">
-        <Text style={styles.emoji}>🍺</Text>
-        <Text style={styles.title}>{tr('Щось пішло не так', lang)}</Text>
-        <Text style={styles.body}>{tr('Застосунок натрапив на помилку. Ваші дані збережені, спробуйте ще раз.', lang)}</Text>
-        <Button label={tr('Спробувати ще раз', lang)} onPress={this.retry} icon="refresh-cw" />
-      </View>
+      <OopsView
+        title={tr('Упс, щось пішло не так', lang)}
+        message={
+          scope === 'app'
+            ? tr('Застосунок натрапив на помилку. Ваші дані збережені, спробуйте ще раз.', lang)
+            : tr('Цей екран натрапив на помилку. Ваші дані збережені: спробуйте ще раз або поверніться на головну.', lang)
+        }
+        retryLabel={tr('Спробувати ще раз', lang)}
+        onRetry={this.retry}
+        {...(scope === 'screen' && onHome ? { secondaryLabel: tr('На головну', lang), onSecondary: this.home } : {})}
+      />
     );
   }
 }
 
-/** The boundary in the user's language. Mount it inside the store Provider. */
+/** The app-wide boundary in the user's language. Mount it inside the store Provider. */
 export function ErrorBoundary({ children }: { children: React.ReactNode }) {
   const lang = useAppSelector((s) => s.settings.language);
-  return <Boundary lang={lang}>{children}</Boundary>;
+  return <Boundary lang={lang} scope="app">{children}</Boundary>;
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
-  emoji: { fontSize: 44 },
-  title: { color: colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' },
-  body: { color: colors.textMuted, fontSize: 15, textAlign: 'center', marginBottom: spacing.sm },
-});
+/** One screen's boundary: a crash there shows the Oops page in place of that screen only */
+export function ScreenErrorBoundary({ children, onHome }: { children: React.ReactNode; onHome?: () => void }) {
+  const lang = useAppSelector((s) => s.settings.language);
+  return <Boundary lang={lang} scope="screen" onHome={onHome}>{children}</Boundary>;
+}
+
+/** Wraps a navigator screen component in its own boundary ("To the main screen" opens the first tab) */
+export function withScreenBoundary<P extends object>(Screen: React.ComponentType<P>, onHome?: () => void): React.ComponentType<P> {
+  const Wrapped = (props: P) => (
+    <ScreenErrorBoundary onHome={onHome}>
+      <Screen {...props} />
+    </ScreenErrorBoundary>
+  );
+  Wrapped.displayName = `withScreenBoundary(${Screen.displayName ?? Screen.name ?? 'Screen'})`;
+  return Wrapped;
+}

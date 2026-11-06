@@ -24,6 +24,8 @@ interface MapViewProps {
   userInterfaceStyle?: string;
   showsCompass?: boolean;
   toolbarEnabled?: boolean;
+  /** The list stand-in has nothing to fetch: it reports "loaded" as soon as it mounts */
+  onMapLoaded?: () => void;
 }
 
 const MapNotice = ({ onPress }: { onPress?: () => void }) => {
@@ -36,6 +38,10 @@ const MapNotice = ({ onPress }: { onPress?: () => void }) => {
 };
 
 export class MapView extends React.Component<MapViewProps> {
+  componentDidMount(): void {
+    this.props.onMapLoaded?.();
+  }
+
   animateToRegion(_region: Region, _duration?: number): void {
     // nothing to animate in the list view
   }

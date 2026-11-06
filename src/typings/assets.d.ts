@@ -9,3 +9,10 @@ declare module '*.jpg' {
   const source: ImageSourcePropType;
   export default source;
 }
+
+// Metro bundles .svg as a plain asset (no transformer); expo-image renders it natively
+declare module '*.svg' {
+  import type { ImageSourcePropType } from 'react-native';
+  const source: ImageSourcePropType;
+  export default source;
+}
