@@ -1,17 +1,17 @@
 {
-  "reviewedAt": "2026-10-07",
+  "reviewedAt": "2026-11-06",
   "exceptions": [
     {
-      "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
-      "package": "braces",
-      "expiresAt": "2026-11-06",
-      "reason": "Metro micromatch uses repository-controlled glob patterns during builds. Application code does not consume user glob patterns. Upstream has no patched version in the current advisory. Review before extending."
+      "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+      "package": "glob",
+      "expiresAt": "2026-12-06",
+      "reason": "Build-time only: glob is used by Expo CLI, config plugins, fingerprint and Metro on developer and CI machines with repository-controlled patterns; it is not part of the app bundle and no user input reaches it. npm's only proposed fix is a downgrade to Expo SDK 53. Re-check after the next Expo SDK 57 patch."
     },
     {
-      "url": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
-      "package": "node-forge",
-      "expiresAt": "2026-11-06",
-      "reason": "Expo CLI certificate tooling verifies locally generated certificates/signatures. OTA code signing is not configured; application code does not import node-forge. Upstream has no patched version in the current advisory. Review any signing or dependency change."
+      "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+      "package": "minimatch",
+      "expiresAt": "2026-12-06",
+      "reason": "Build-time only (via glob in Expo tooling): a denial of service needs attacker-controlled patterns, and every pattern comes from the repository. Not shipped in the app bundle. npm's only proposed fix is a downgrade to Expo SDK 53. Re-check after the next Expo SDK 57 patch."
     }
   ]
 }

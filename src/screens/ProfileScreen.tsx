@@ -109,7 +109,7 @@ export const ProfileScreen = () => {
             <IconButton icon="edit-2" label={tr('Редагувати профіль')} onPress={() => setEditing(true)} />
           </Row>
           <Row style={{ flexWrap: 'wrap' }}>
-            <Badge label={tr('Сесія: {time}', { time: formatRemainingSession(user.sessionExpiresAt, now, settings.language) })} color={colors.textMuted} bg={colors.surfaceHigh} />
+            <Badge label={tr('Повторний вхід через {time}', { time: formatRemainingSession(user.sessionExpiresAt, now, settings.language) })} color={colors.textMuted} bg={colors.surfaceHigh} />
             {user.joinedAt && <Badge label={tr('З нами: {joinedAt}', { joinedAt: formatJoinedAt(user.joinedAt, settings.language) })} color={colors.textMuted} bg={colors.surfaceHigh} />}
           </Row>
         </Card>
@@ -258,7 +258,7 @@ const EditProfileSheet = ({ onClose }: { onClose: () => void }) => {
   const age = birthIso ? calculateAge(birthIso) : null;
   const birthError = !birth.trim() ? null : !birthIso || age === null
     ? tr('Некоректна дата народження')
-    : age < MIN_AGE ? tr('Додаток доступний з {MIN_AGE} років', { MIN_AGE }) : null;
+    : age < MIN_AGE ? tr('Додаток доступний лише для дорослих ({MIN_AGE}+)', { MIN_AGE }) : null;
 
   const save = async () => {
     if (birthError || busy) return;

@@ -116,7 +116,7 @@ export const ChatRoomScreen = ({ navigation, route }: RootScreenProps<'ChatRoom'
         <IconButton icon="more-vertical" label={tr('Меню')} onPress={() => setSheet('menu')} />
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <FlatList
           inverted
           keyboardShouldPersistTaps="handled"

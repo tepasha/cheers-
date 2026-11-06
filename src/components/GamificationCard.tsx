@@ -66,7 +66,7 @@ export const GamificationCard = () => {
         </Row>
         <XpBar percent={progress.progressPercent} />
         <Text style={typography.tiny}>
-          {nextLevel ? tr('Ще {xpNeededForNextLevel} XP до «{title} {badgeEmoji}»', { xpNeededForNextLevel: progress.xpNeededForNextLevel, title: nextLevel.title, badgeEmoji: nextLevel.badgeEmoji }) : tr('Максимальний рівень досягнуто 👑')}
+          {nextLevel ? tr('Ще {xpNeededForNextLevel} XP до «{title} {badgeEmoji}»', { xpNeededForNextLevel: progress.xpNeededForNextLevel, title: tr(nextLevel.title), badgeEmoji: nextLevel.badgeEmoji }) : tr('Максимальний рівень досягнуто 👑')}
         </Text>
         <Row>
           <Button label={tr('Відмітити візит')} icon="map-pin" small onPress={() => setShowCheckIn(true)} style={{ flex: 1 }} />

@@ -54,7 +54,7 @@
           "чат"
         ],
         "releaseNotes": "Перший випуск.",
-        "supportUrl": "REPLACE_ME",
+        "supportUrl": "https://t.me/cheers_support_bot",
         "privacyPolicyUrl": "REPLACE_ME"
       },
       "en-US": {
@@ -72,7 +72,7 @@
           "social"
         ],
         "releaseNotes": "First release.",
-        "supportUrl": "REPLACE_ME",
+        "supportUrl": "https://t.me/cheers_support_bot",
         "privacyPolicyUrl": "REPLACE_ME"
       },
       "pl": {
@@ -89,7 +89,7 @@
           "czat"
         ],
         "releaseNotes": "Pierwsze wydanie.",
-        "supportUrl": "REPLACE_ME",
+        "supportUrl": "https://t.me/cheers_support_bot",
         "privacyPolicyUrl": "REPLACE_ME"
       },
       "de-DE": {
@@ -106,7 +106,7 @@
           "Chat"
         ],
         "releaseNotes": "Erste Veröffentlichung.",
-        "supportUrl": "REPLACE_ME",
+        "supportUrl": "https://t.me/cheers_support_bot",
         "privacyPolicyUrl": "REPLACE_ME"
       }
     }

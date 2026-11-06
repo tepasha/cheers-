@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../components/ui';
 import { BirthDatePicker } from '../components/BirthDatePicker';
@@ -49,13 +49,13 @@ export const BirthDateScreen = () => {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior="padding">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xl * 2, paddingBottom: insets.bottom + spacing.xl }]}>
         <View style={{ gap: spacing.sm, marginBottom: spacing.xl }}>
           <Text style={[typography.title, { fontSize: 24 }]}>{tr('Ще один крок')}</Text>
           <Text style={typography.small}>{birthDate
-            ? tr('Застосунок доступний з {MIN_AGE} років. Перевірте дату народження та прийміть правила, щоб продовжити.', { MIN_AGE })
-            : tr('Застосунок доступний з {MIN_AGE} років. Вкажіть дату народження, щоб продовжити.', { MIN_AGE })}</Text>
+            ? tr('Застосунок доступний лише для дорослих ({MIN_AGE}+). Перевірте дату народження та прийміть правила, щоб продовжити.', { MIN_AGE })
+            : tr('Застосунок доступний лише для дорослих ({MIN_AGE}+). Вкажіть дату народження, щоб продовжити.', { MIN_AGE })}</Text>
         </View>
 
         <BirthDatePicker value={input} onChange={(value) => { setInput(value); setError(null); }} disabled={busy} />

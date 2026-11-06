@@ -57,7 +57,7 @@ export const AuthScreen = () => {
         : age === null
           ? tr('Некоректна дата народження')
           : age < MIN_AGE
-            ? tr('Додаток доступний з {MIN_AGE} років', { MIN_AGE })
+            ? tr('Додаток доступний лише для дорослих ({MIN_AGE}+)', { MIN_AGE })
             : null,
   };
   const hasErrors = Object.values(errors).some(Boolean);
@@ -159,7 +159,7 @@ export const AuthScreen = () => {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior="padding">
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl }]}
@@ -253,7 +253,7 @@ export const AuthScreen = () => {
 
         <Text style={[typography.tiny, { textAlign: 'center', marginTop: spacing.lg, lineHeight: 15 }]}>
           {registering
-            ? tr('Ми надішлемо лист для підтвердження email. Реєструючись, ти підтверджуєш, що тобі виповнилось {MIN_AGE} років.', { MIN_AGE })
+            ? tr('Ми надішлемо лист для підтвердження email. Реєструючись, ти підтверджуєш, що тобі вже є {MIN_AGE}.', { MIN_AGE })
             : tr('Вхід захищений Firebase Authentication. Пароль не зберігається на пристрої.')}
         </Text>
         {registering && (
