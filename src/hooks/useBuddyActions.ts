@@ -2,8 +2,9 @@ import { useMemo } from 'react';
 import { useTr } from './useT';
 import { useNavigation } from '@react-navigation/native';
 import { BuddyProfile } from '../types';
-import { useAppDispatch } from '../store/hooks';
-import { matchWithBuddy, openDirectChat, toggleFriend } from '../store/thunks/social';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { dialogs as Alert } from '../services/dialogs';
+import { addFriend, matchWithBuddy, openDirectChat, removeFriend } from '../store/thunks/social';
 import { recordCheckIn } from '../store/thunks/gamification';
 import type { BuddyActions } from '../components/BuddyViews';
 
@@ -13,6 +14,7 @@ export function useBuddyActions(handlers: Pick<BuddyActions, 'onReport' | 'onDet
   const tr = useTr();
   const navigation = useNavigation();
   const { onReport, onDetails, onMatched } = handlers;
+  const friendIds = useAppSelector((s) => s.friends.ids);
 
   return useMemo(
     () => ({
@@ -21,7 +23,15 @@ export function useBuddyActions(handlers: Pick<BuddyActions, 'onReport' | 'onDet
         navigation.navigate('ChatRoom', { chatId });
       },
       onToggleFriend: (buddy) => {
-        dispatch(toggleFriend(buddy));
+        if (!friendIds.includes(buddy.id)) {
+          dispatch(addFriend(buddy));
+          return;
+        }
+        // Removing is easy to hit by accident next to "add" and takes the friend XP back, so it asks (as the Friends tab does)
+        Alert.alert(tr('Прибрати з друзів?'), tr('{name} більше не буде у вашому списку друзів.', { name: buddy.name }), [
+          { text: tr('Скасувати'), style: 'cancel' },
+          { text: tr('Прибрати'), style: 'destructive', onPress: () => dispatch(removeFriend(buddy.id)) },
+        ]);
       },
       onToast: (buddy) => {
         // A toast earns XP and opens (or creates) the conversation
@@ -40,6 +50,6 @@ export function useBuddyActions(handlers: Pick<BuddyActions, 'onReport' | 'onDet
       onReport,
       onDetails,
     }),
-    [dispatch, navigation, tr, onReport, onDetails, onMatched]
+    [dispatch, navigation, tr, friendIds, onReport, onDetails, onMatched]
   );
 }

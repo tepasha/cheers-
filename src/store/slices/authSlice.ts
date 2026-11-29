@@ -30,6 +30,10 @@ const authSlice = createSlice({
     birthDateLookedUp(state) {
       state.birthDateChecked = true;
     },
+    /** The server claims are being re-read: until they arrive, show the splash, not the onboarding screen */
+    birthDateLookupStarted(state) {
+      state.birthDateChecked = false;
+    },
     /** Extends the 36h rolling session. Expiry itself is enforced by thunks, which also sign out of Firebase. */
     sessionTouched(state, action: PayloadAction<number | undefined>) {
       const now = action.payload ?? Date.now();
@@ -47,5 +51,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { loggedIn, loggedOut, sessionTouched, profileUpdated, birthDateLookedUp } = authSlice.actions;
+export const { loggedIn, loggedOut, sessionTouched, profileUpdated, birthDateLookedUp, birthDateLookupStarted } = authSlice.actions;
 export default authSlice.reducer;

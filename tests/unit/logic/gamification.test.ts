@@ -81,6 +81,11 @@ describe('applyCheckIn', () => {
 });
 
 describe('applyBonusXp / achievements', () => {
+  it('takes XP back with a negative amount and never goes below zero', () => {
+    expect(applyBonusXp({ ...EMPTY_GAMIFICATION_STATE, xp: 150, level: 2 }, -75).updatedState).toMatchObject({ xp: 75, level: 1 });
+    expect(applyBonusXp({ ...EMPTY_GAMIFICATION_STATE, xp: 30 }, -75).updatedState.xp).toBe(0);
+  });
+
   it('adds XP and updates level', () => {
     const r = applyBonusXp({ ...EMPTY_GAMIFICATION_STATE, xp: 80 }, 50);
     expect(r.updatedState.xp).toBe(130);

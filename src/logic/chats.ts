@@ -54,7 +54,6 @@ export function placeholderBuddy(id: string, name = ph('Користувач'), 
     currentMood: 'chill_talk',
     favoriteBars: [],
     talkTopics: [],
-    online: false,
   };
 }
 

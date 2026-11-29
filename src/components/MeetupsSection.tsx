@@ -42,6 +42,13 @@ export const MeetupsSection = ({ onReport }: { onReport: (t: ReportTarget) => vo
     if (!dispatch(joinMeetup(m.id))) Alert.alert(tr('Немає місць'), tr('У цій зустрічі вже всі місця зайняті.'));
   };
 
+  // Cancelling affects every participant, so it asks first (like closing a hangout does)
+  const confirmCancel = (m: GroupMeetup) =>
+    Alert.alert(tr('Скасувати зустріч?'), tr('«{title}» буде скасовано для всіх учасників.', { title: m.title }), [
+      { text: tr('Назад'), style: 'cancel' },
+      { text: tr('Скасувати'), style: 'destructive', onPress: () => dispatch(cancelMeetup(m.id)) },
+    ]);
+
   const calendar = async (m: GroupMeetup) => {
     try {
       if (!(await addMeetupToCalendar(m, lang))) Alert.alert(tr('Недоступно'), tr('Поділитися файлом на цьому пристрої неможливо.'));
@@ -94,7 +101,7 @@ export const MeetupsSection = ({ onReport }: { onReport: (t: ReportTarget) => vo
                 <IconButton icon="calendar" label={tr('Додати в календар')} onPress={() => calendar(m)} />
                 {host && <IconButton icon="user-plus" label={tr('Запросити')} onPress={() => setInviting(m.id)} />}
                 {host ? (
-                  <Button label={tr('Скасувати')} small variant="danger" onPress={() => dispatch(cancelMeetup(m.id))} />
+                  <Button label={tr('Скасувати')} small variant="danger" onPress={() => confirmCancel(m)} />
                 ) : me?.status === 'going' ? (
                   <Button label={tr('Не піду')} small variant="secondary" onPress={() => dispatch(leaveMeetup(m.id))} />
                 ) : (

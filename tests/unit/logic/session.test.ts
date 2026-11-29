@@ -135,15 +135,12 @@ describe('localized session text', () => {
     const exp = now + 90 * 60000;
     expect(formatRemainingSession(exp, now, 'uk')).toBe('1 год 30 хв');
     expect(formatRemainingSession(exp, now, 'en')).toBe('1 h 30 min');
-    expect(formatRemainingSession(exp, now, 'pl')).toBe('1 godz. 30 min');
-    expect(formatRemainingSession(exp, now, 'de')).toBe('1 Std. 30 Min.');
     expect(formatRemainingSession(now - 1, now, 'en')).toBe('Expired');
   });
 
   it('formats "member since" from the stored ISO date in the UI language, and tolerates old plain strings', () => {
     const iso = '2026-09-15T10:00:00.000Z';
     expect(formatJoinedAt(iso, 'en')).toMatch(/September 2026/);
-    expect(formatJoinedAt(iso, 'de')).toMatch(/September 2026/);
     expect(formatJoinedAt('вересень 2026', 'en')).toBe('вересень 2026');
   });
 });

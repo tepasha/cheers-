@@ -40,7 +40,10 @@ export const syncChatInbox =
           }
         }
 
-        return { thread: threadFromCloudChat(chat, myId, { other, lastText }), lastSenderId: chat.lastSenderId };
+        // The name and photo each member last wrote into the chat: lets a known chat follow a renamed partner
+        const peerProfile = chat.isGroup ? undefined : chat.profiles?.[otherMemberId(chat.members, myId) ?? ''];
+        const peer = peerProfile?.name ? { name: peerProfile.name, avatar: peerProfile.avatar ?? '' } : undefined;
+        return { thread: threadFromCloudChat(chat, myId, { other, lastText }), lastSenderId: chat.lastSenderId, peer };
       })
     );
     const chats = settled.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));

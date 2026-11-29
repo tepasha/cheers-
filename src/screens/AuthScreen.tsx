@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import appIcon from '../../assets/logo.png'; // 256 px copy: the 1024 px store icon would cost 1 MB of bundle
@@ -18,9 +19,9 @@ import { parseBirthDateInput } from '../logic/dateInput';
 import { MIN_AGE, isValidEmail, validatePassword } from '../logic/session';
 import { useTr } from '../hooks/useT';
 import { LegalLinks } from '../components/LegalLinks';
+import { isGoogleSignInConfigured } from '../services/googleSignIn';
 import { AppleSignInButton } from '../components/AppleSignInButton';
 import { isAppleSignInAvailable } from '../services/appleSignIn';
-import { isGoogleSignInConfigured } from '../services/googleSignIn';
 import Constants from 'expo-constants';
 
 const supportEmail = Constants.expoConfig?.extra?.support?.email;
@@ -64,6 +65,8 @@ export const AuthScreen = () => {
 
   const underageNotice = useAppSelector((s) => s.ui.authNotice === 'underage');
 
+
+  /** Google or Apple: the auth listener signs the person in; a new account is asked for its birth date next */
   // Sign in with Apple exists on iOS 13+ only (App Store Guideline 4.8 asks for it next to Google)
   const [appleAvailable, setAppleAvailable] = useState(false);
   useEffect(() => {
@@ -74,8 +77,9 @@ export const AuthScreen = () => {
     };
   }, []);
 
-  /** Google or Apple: the auth listener signs the person in; a new account is asked for its birth date next */
   const providerSignIn = async (method: 'google' | 'apple') => {
+    // Google and Apple need none of the form fields: drop hints left by an earlier submit of the form
+    setSubmitted(false);
     setError(null);
     setInfo(null);
     dispatch(authNoticeSet(null));
@@ -100,6 +104,8 @@ export const AuthScreen = () => {
         }
       }
     } catch (err) {
+      // The generic message hides the cause; keep it in the log so a misconfigured provider can be diagnosed
+      if (describeAuthError(err) === describeAuthError(null)) console.warn(`[auth] ${method} sign-in failed:`, err);
       setError(tr(describeAuthError(err)));
     } finally {
       setBusy(false);
@@ -159,7 +165,7 @@ export const AuthScreen = () => {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior="padding">
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl }]}
@@ -206,6 +212,9 @@ export const AuthScreen = () => {
         />
         {submitted && errors.email && <Text style={styles.error}>{tr(errors.email)}</Text>}
         <Field
+          // A fresh field per mode: iOS keeps its "strong password" cover view where the field was when the content
+          // type switches in place, and it then sits over the email field
+          key={registering ? 'new-password' : 'current-password'}
           label={tr('ПАРОЛЬ')}
           value={password}
           onChangeText={setPassword}
@@ -246,9 +255,23 @@ export const AuthScreen = () => {
 
         <Button label={registering ? tr('Створити акаунт') : tr('Увійти')} icon="arrow-right" onPress={submit} loading={busy} />
         {isGoogleSignInConfigured(Platform.OS) && (
-          <Button label={tr('Увійти через Google')} icon="log-in" variant="secondary" onPress={() => providerSignIn('google')} disabled={busy} style={{ marginTop: spacing.sm }} />
+          <Button
+            label={registering ? tr('Зареєструватися через Google') : tr('Увійти через Google')}
+            leading={<Ionicons name="logo-google" size={17} color={colors.text} />}
+            variant="secondary"
+            onPress={() => providerSignIn('google')}
+            disabled={busy}
+            style={{ marginTop: spacing.sm }}
+          />
         )}
-        {appleAvailable && <AppleSignInButton onPress={() => providerSignIn('apple')} disabled={busy} />}
+        {/* The account is created on first sign-in either way, so both tabs run the same Apple flow */}
+        {appleAvailable && (
+          <AppleSignInButton
+            label={registering ? tr('Зареєструватися через Apple') : tr('Увійти через Apple')}
+            onPress={() => providerSignIn('apple')}
+            disabled={busy}
+          />
+        )}
         {!registering && <Button label={tr('Забули пароль?')} variant="ghost" small onPress={forgotPassword} disabled={busy} style={{ marginTop: spacing.sm }} />}
 
         <Text style={[typography.tiny, { textAlign: 'center', marginTop: spacing.lg, lineHeight: 15 }]}>

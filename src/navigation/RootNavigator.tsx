@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { BottomTabBar, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useIsFocused } from '@react-navigation/native';
 import Feather from '@expo/vector-icons/Feather';
 import { colors } from '../theme';
 import { useT } from '../hooks/useT';
@@ -43,14 +44,13 @@ const TAB_ICONS: Record<keyof TabParamList, React.ComponentProps<typeof Feather>
   Profile: 'user',
 };
 
-/** The map's own controls sit at the bottom edge; a banner there would invite accidental taps */
-const TABS_WITHOUT_ADS: ReadonlySet<string> = new Set<keyof TabParamList>(['Map']);
-
 const Tabs = () => {
   const t = useT();
   const unreadChats = useAppSelector(selectUnreadChatsCount);
   const friends = useAppSelector(selectFriendsCount);
   const hangouts = useAppSelector(selectHangouts).length;
+  // A chat or a modal opened on top keeps the tabs mounted underneath: unmount their strip so it never refreshes unseen
+  const focused = useIsFocused();
 
   const badge = (n: number) => (n > 0 ? (n > 99 ? '99+' : n) : undefined);
 
@@ -59,7 +59,8 @@ const Tabs = () => {
       <Tab.Navigator
         tabBar={(props) => (
           <>
-            <AdBanner visible={!TABS_WITHOUT_ADS.has(props.state.routes[props.state.index].name)} />
+            {/* Every tab shows the strip; sign-in, registration and onboarding screens are outside the tabs and have none */}
+            <AdBanner visible={focused} />
             <BottomTabBar {...props} />
           </>
         )}

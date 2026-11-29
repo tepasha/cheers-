@@ -1,6 +1,6 @@
 import type { User } from 'firebase/auth';
 import type { AppThunk } from '../hooks';
-import { birthDateLookedUp, loggedIn, loggedOut, profileUpdated, sessionTouched } from '../slices/authSlice';
+import { birthDateLookedUp, birthDateLookupStarted, loggedIn, loggedOut, profileUpdated, sessionTouched } from '../slices/authSlice';
 import { authNoticeSet, authReady } from '../slices/uiSlice';
 import { personalDataReset } from '../actions';
 import { checkAge, createUser, isSessionValid } from '../../logic/session';
@@ -91,7 +91,12 @@ export const handleFirebaseUser =
 
     analyticsService.setUser(fb.uid, { provider: providerOf(fb) });
     const withClaims = typeof fb.getIdTokenResult === 'function';
-    if (withClaims) dispatch(profileUpdated({ serverEligible: false }));
+    if (withClaims) {
+      dispatch(profileUpdated({ serverEligible: false }));
+      // Otherwise an onboarded user would see "one more step" (birth date + terms) on every cold start until the
+      // token arrives, since a remembered birth date marks the lookup as done (RootNavigator)
+      dispatch(birthDateLookupStarted());
+    }
     void Promise.all([
       firestoreSyncService.getPrivateProfile(fb.uid),
       firestoreSyncService.getUserProfile(fb.uid),

@@ -3,15 +3,13 @@ import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card } from '../components/ui';
 import { colors, spacing, typography } from '../theme';
-import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { useAppSelector } from '../store/hooks';
 import { selectGeoBlock } from '../store/selectors';
-import { ruBlockSimulationSet } from '../store/slices/settingsSlice';
 import { useTr } from '../hooks/useT';
 
 /** Full-screen, non-dismissable block shown on sanctioned territory */
 export const RussiaBlockScreen = () => {
   const tr = useTr();
-  const dispatch = useAppDispatch();
   const insets = useSafeAreaInsets();
   const info = useAppSelector(selectGeoBlock);
 
@@ -34,13 +32,6 @@ export const RussiaBlockScreen = () => {
       <View style={{ gap: spacing.sm, marginTop: spacing.lg }}>
         <Button label={tr('United24 (Підтримка ЗСУ)')} variant="secondary" icon="heart" onPress={() => Linking.openURL('https://u24.gov.ua')} />
         <Button label={tr('Повернись Живим')} variant="secondary" icon="heart" onPress={() => Linking.openURL('https://savelife.in.ua')} />
-        {info.isSimulated && (
-          <Button
-            label={tr('Вимкнути симуляцію блокування РФ')}
-            variant="ghost"
-            onPress={() => dispatch(ruBlockSimulationSet(false))}
-          />
-        )}
       </View>
     </ScrollView>
   );

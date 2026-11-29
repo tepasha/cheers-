@@ -1,4 +1,7 @@
 import type { PersistedState } from 'redux-persist';
+import { detectLanguageFromGeo, SUPPORTED_LANGUAGES } from '../services/i18nService';
+
+const SUPPORTED_LANGUAGE_CODES: readonly string[] = SUPPORTED_LANGUAGES.map((l) => l.code);
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -8,6 +11,13 @@ export function normalizePersistedState(state: PersistedState): PersistedState {
   const next = { ...state } as PersistedState & Record<string, unknown>;
   if (record(next.auth) && record(next.auth.user)) {
     next.auth = { ...next.auth, user: { ...next.auth.user, serverEligible: false } };
+  }
+  // Only Ukrainian and English are offered now: a phone that chose another language falls back to the position rule
+  if (record(next.settings) && typeof next.settings.language === 'string' && !SUPPORTED_LANGUAGE_CODES.includes(next.settings.language)) {
+    const where = record(next.location) && record(next.location.current) ? next.location.current : null;
+    const coords = where && typeof where.lat === 'number' && typeof where.lng === 'number' ? { lat: where.lat, lng: where.lng } : null;
+    const detected = detectLanguageFromGeo(coords);
+    next.settings = { ...next.settings, language: detected.lang, languageHint: detected.locationHint, languageIsManual: false };
   }
   if (record(next.settings) && (state._persist?.version ?? 0) < 2) {
     next.settings = { ...next.settings, shareLocation: false };

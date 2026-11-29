@@ -13,7 +13,7 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.budmo.app",
+      "bundleIdentifier": "cheers.app",
       "buildNumber": "1",
       "usesAppleSignIn": true,
       "infoPlist": {
@@ -21,7 +21,7 @@
       }
     },
     "android": {
-      "package": "com.budmo.app",
+      "package": "cheers.app",
       "allowBackup": false,
       "versionCode": 1,
       "adaptiveIcon": {
@@ -82,5 +82,8 @@
       }
     },
     "owner": "tepasha"
+  },
+  "react-native-google-mobile-ads": {
+    "delay_app_measurement_init": true
   }
 }

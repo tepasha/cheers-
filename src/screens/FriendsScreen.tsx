@@ -12,9 +12,10 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectFriends } from '../store/selectors';
 import { removeFriend } from '../store/thunks/social';
 import { BuddyProfile } from '../types';
-import { formatDistance } from '../services/geoService';
+import { formatPlaceAndDistance } from '../services/geoService';
 import { useBuddyActions } from '../hooks/useBuddyActions';
 import { useTr } from '../hooks/useT';
+import { knownPresence } from '../logic/nearby';
 
 export const FriendsScreen = () => {
   const tr = useTr();
@@ -81,19 +82,19 @@ export const FriendsScreen = () => {
         renderItem={({ item }) => (
           <Card>
             <Row style={{ gap: spacing.md }}>
-              <Avatar uri={item.avatar} name={item.name} size={52} online={item.online} />
+              <Avatar uri={item.avatar} name={item.name} size={52} online={knownPresence(item)} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={typography.heading} numberOfLines={1} onPress={() => onDetails(item)}>
                   {item.name}
                 </Text>
                 <Text style={typography.small} numberOfLines={1}>
-                  📍 {item.locationName} • {formatDistance(item.distanceKm)}
+                  📍 {formatPlaceAndDistance(item.locationName, item.distanceKm)}
                 </Text>
                 {item.activeCheckIn ? (
                   <Badge label={tr('🟢 у {barName}', { barName: item.activeCheckIn.barName })} color={colors.green} bg={colors.greenBg} />
-                ) : (
-                  <Text style={typography.tiny}>{item.online ? tr('Онлайн') : tr('Офлайн')}</Text>
-                )}
+                ) : knownPresence(item) ? (
+                  <Text style={typography.tiny}>{tr('Онлайн')}</Text>
+                ) : null}
               </View>
               <IconButton icon="message-circle" label={tr('Написати {name}', { name: item.name })} onPress={() => actions.onOpenChat(item)} />
               <IconButton icon="user-x" label={tr('Прибрати {name}', { name: item.name })} color={colors.textDim} onPress={() => confirmRemove(item)} />

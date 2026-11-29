@@ -1,7 +1,7 @@
 import { dialogs as Alert } from '../services/dialogs';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Circle, MapView, Marker, type Region } from '../components/map';
+import { Circle, DARK_MAP_STYLE, MapView, Marker, type Region } from '../components/map';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { colors, radius, spacing, typography } from '../theme';
@@ -13,12 +13,13 @@ import { locationUpdated } from '../store/slices/locationSlice';
 import { joinHangout, openDirectChat } from '../store/thunks/social';
 import { removeFavoriteVenue, saveFavoriteVenue } from '../store/thunks/favorites';
 import { CATEGORY_CONFIG, GOOGLE_MAPS_VENUES, VenuePlace } from '../data/venuesData';
-import { PRESET_LOCATIONS, PresetLocation, formatDistance, calculateDistanceKm } from '../services/geoService';
+import { PRESET_LOCATIONS, PresetLocation, formatDistance, formatPlaceAndDistance, calculateDistanceKm } from '../services/geoService';
 import { requestDeviceLocation } from '../services/locationService';
 import { formatClock } from '../utils/time';
 import { analyticsService } from '../services/analyticsService';
 import { BuddyProfile, HangoutAlert } from '../types';
 import { useTr } from '../hooks/useT';
+import { knownPresence } from '../logic/nearby';
 
 type Selection =
   | { kind: 'venue'; venue: VenuePlace }
@@ -108,7 +109,9 @@ export const MapScreen = () => {
           ref={mapRef}
           style={StyleSheet.absoluteFill}
           initialRegion={regionFor(location.lat, location.lng)}
+          // Dark on every platform: Apple Maps follows userInterfaceStyle, Google Maps (Android) needs a style
           userInterfaceStyle="dark"
+          customMapStyle={DARK_MAP_STYLE}
           showsCompass={false}
           onPress={() => setSelection(null)}
           toolbarEnabled={false}
@@ -177,13 +180,13 @@ export const MapScreen = () => {
               {selection.kind === 'buddy' && (
                 <>
                   <Row style={{ gap: spacing.md }}>
-                    <Avatar uri={selection.buddy.avatar} name={selection.buddy.name} size={48} online={selection.buddy.online} />
+                    <Avatar uri={selection.buddy.avatar} name={selection.buddy.name} size={48} online={knownPresence(selection.buddy)} />
                     <View style={{ flex: 1 }}>
                       <Text style={typography.heading}>
                         {selection.buddy.name}, {selection.buddy.age}
                       </Text>
                       <Text style={typography.small}>
-                        {selection.buddy.locationName} • {formatDistance(selection.buddy.distanceKm)}
+                        {formatPlaceAndDistance(selection.buddy.locationName, selection.buddy.distanceKm)}
                       </Text>
                     </View>
                   </Row>

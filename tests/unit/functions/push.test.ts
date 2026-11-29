@@ -43,8 +43,6 @@ function makeDeps(over: Partial<PushDeps> & { chat?: ChatDoc | null; devices?: D
 describe('composeNotification', () => {
   it('uses the sender name and a generic line in the device language, never message content', () => {
     expect(composeNotification(dm, msg(), 'en')).toEqual({ title: 'Alice', body: 'New message' });
-    expect(composeNotification(dm, msg(), 'pl').body).toBe('Nowa wiadomość');
-    expect(composeNotification(dm, msg(), 'de').body).toBe('Neue Nachricht');
     expect(composeNotification(dm, msg(), 'uk').body).toBe('Нове повідомлення');
   });
 
@@ -111,9 +109,9 @@ describe('notifyChatMessage', () => {
   });
 
   it('localizes per device, so one person with two phones can get two languages', async () => {
-    const { deps, sent } = makeDeps({ devices: [dev('bob', 1, 'en'), dev('bob', 2, 'de')] });
+    const { deps, sent } = makeDeps({ devices: [dev('bob', 1, 'en'), dev('bob', 2, 'uk')] });
     await notifyChatMessage(deps, 'c', msg());
-    expect(sent[0].map((m) => m.body)).toEqual(['New message', 'Neue Nachricht']);
+    expect(sent[0].map((m) => m.body)).toEqual(['New message', 'Нове повідомлення']);
   });
 
   it('caps the devices per person', async () => {

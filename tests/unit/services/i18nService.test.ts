@@ -9,12 +9,11 @@ import {
 } from '@/services/i18nService';
 
 describe('i18nService', () => {
-  it('should support Ukrainian, English, Polish and German with appropriate flags', () => {
+  it('offers only Ukrainian and English', () => {
     const codes = SUPPORTED_LANGUAGES.map(l => l.code);
     expect(codes).toContain('uk');
     expect(codes).toContain('en');
-    expect(codes).toContain('pl');
-    expect(codes).toContain('de');
+    expect(codes).toEqual(['uk', 'en']);
     // Ensure Russian is explicitly NOT in supported languages
     expect(codes).not.toContain('ru');
   });
@@ -40,7 +39,7 @@ describe('i18nService', () => {
 
   it('should verify all supported languages have the core tab keys defined', () => {
     const coreKeys = ['tab_discover', 'tab_radar', 'tab_hangouts', 'tab_chats', 'tab_profile'];
-    (['uk', 'en', 'pl', 'de'] as const).forEach(lang => {
+    (['uk', 'en'] as const).forEach(lang => {
       coreKeys.forEach(key => {
         expect(TRANSLATIONS[lang][key]).toBeTruthy();
       });
@@ -49,23 +48,34 @@ describe('i18nService', () => {
 
   describe('Russian Federation Geoblock check', () => {
     it('should NOT block coordinates in Kyiv, Ukraine', () => {
-      const result = checkRussianTerritoryRestriction({ lat: 50.4501, lng: 30.5234 });
+      const result = checkRussianTerritoryRestriction({ lat: 50.4501, lng: 30.5234 }, 'Europe/Kyiv');
       expect(result.isBlocked).toBe(false);
     });
 
     it('should NOT block coordinates in Warsaw, Poland', () => {
-      const result = checkRussianTerritoryRestriction({ lat: 52.2297, lng: 21.0122 });
+      const result = checkRussianTerritoryRestriction({ lat: 52.2297, lng: 21.0122 }, 'Europe/Warsaw');
       expect(result.isBlocked).toBe(false);
     });
 
     it('should block coordinates in Moscow (European Russia)', () => {
-      const result = checkRussianTerritoryRestriction({ lat: 55.7558, lng: 37.6173 });
+      const result = checkRussianTerritoryRestriction({ lat: 55.7558, lng: 37.6173 }, 'Europe/Kyiv');
       expect(result.isBlocked).toBe(true);
       expect(result.detectedCountry).toContain('Російська Федерація');
     });
 
+    it('blocks a Russian time zone whatever position is shown (no GPS: placeholder or a picked district)', () => {
+      expect(checkRussianTerritoryRestriction({ lat: -12.0464, lng: -77.0428, isSimulated: true }, 'Europe/Moscow').isBlocked).toBe(true);
+      expect(checkRussianTerritoryRestriction({ lat: 50.45, lng: 30.52 }, 'Europe/Moscow').isBlocked).toBe(true);
+      expect(checkRussianTerritoryRestriction(null, 'Asia/Novosibirsk').isBlocked).toBe(true);
+    });
+
+    it('ignores a chosen district for the border check, but not a real GPS fix', () => {
+      expect(checkRussianTerritoryRestriction({ lat: 55.7558, lng: 37.6173, isSimulated: true }, 'Europe/Kyiv').isBlocked).toBe(false);
+      expect(checkRussianTerritoryRestriction({ lat: 55.7558, lng: 37.6173, isSimulated: false }, 'Europe/Kyiv').isBlocked).toBe(true);
+    });
+
     it('should block coordinates in Novosibirsk (Siberian Russia)', () => {
-      const result = checkRussianTerritoryRestriction({ lat: 55.0084, lng: 82.9357 });
+      const result = checkRussianTerritoryRestriction({ lat: 55.0084, lng: 82.9357 }, 'Europe/Kyiv');
       expect(result.isBlocked).toBe(true);
     });
   });
@@ -76,14 +86,16 @@ describe('i18nService', () => {
       expect(result.lang).toBe('uk');
     });
 
-    it('should detect Polish for coordinates in Poland', () => {
-      const result = detectLanguageFromGeo({ lat: 52.23, lng: 21.01 });
-      expect(result.lang).toBe('pl');
+    it('uses English everywhere outside Ukraine, and when the position is unknown', () => {
+      expect(detectLanguageFromGeo({ lat: 52.23, lng: 21.01 })).toMatchObject({ lang: 'en', source: 'geo' }); // Warsaw
+      expect(detectLanguageFromGeo({ lat: -12.0464, lng: -77.0428 })).toMatchObject({ lang: 'en', source: 'geo' }); // Lima
+      expect(detectLanguageFromGeo(null)).toMatchObject({ lang: 'en', source: 'default' });
+      expect(detectLanguageFromGeo({ lat: NaN, lng: 0 })).toMatchObject({ lang: 'en', source: 'default' });
     });
 
-    it('should detect German for coordinates in Germany', () => {
-      const result = detectLanguageFromGeo({ lat: 52.52, lng: 13.405 });
-      expect(result.lang).toBe('de');
+    it('keeps a language the user picked, and ignores one that is no longer offered', () => {
+      expect(detectLanguageFromGeo({ lat: 50.45, lng: 30.52 }, { storedLang: 'en' })).toMatchObject({ lang: 'en', source: 'stored' });
+      expect(detectLanguageFromGeo({ lat: 50.45, lng: 30.52 }, { storedLang: 'pl' as never }).lang).toBe('uk');
     });
   });
 });
@@ -95,7 +107,7 @@ describe('tr() and t() never return anything but text', () => {
   const INHERITED = ['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'valueOf', '__defineGetter__'];
 
   it('returns the text itself for keys that only exist on Object.prototype, in every language', () => {
-    for (const lang of ['uk', 'en', 'pl', 'de']) {
+    for (const lang of ['uk', 'en', 'pl', 'kk']) {
       for (const key of INHERITED) {
         expect(tr(key, lang)).toBe(key);
         expect(t(key, lang)).toBe(key);
@@ -118,3 +130,5 @@ describe('tr() and t() never return anything but text', () => {
     expect(tr(undefined as unknown as string, 'en')).toBe('');
   });
 });
+
+

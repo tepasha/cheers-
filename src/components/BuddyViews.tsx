@@ -4,8 +4,9 @@ import { Avatar, Badge, Button, Card, Icon, IconButton, Row, Sheet } from './ui'
 import { colors, radius, spacing, typography } from '../theme';
 import { BuddyProfile } from '../types';
 import { DRINK_METADATA, MOOD_METADATA, PAYMENT_METADATA } from '../data/mockData';
-import { formatDistance } from '../services/geoService';
+import { formatDistance, formatPlaceAndDistance } from '../services/geoService';
 import { useTr } from '../hooks/useT';
+import { knownPresence } from '../logic/nearby';
 
 export interface BuddyActions {
   onOpenChat: (buddy: BuddyProfile) => void;
@@ -34,7 +35,7 @@ export const BuddyCard = React.memo(({ buddy, actions }: { buddy: BuddyProfile; 
   <Card style={{ gap: spacing.md }}>
     <Pressable accessibilityRole="button" accessibilityLabel={tr('Профіль {name}', { name: buddy.name })} onPress={() => actions.onDetails(buddy)}>
       <Row style={{ gap: spacing.md }}>
-        <Avatar uri={buddy.avatar} name={buddy.name} size={60} online={buddy.online} />
+        <Avatar uri={buddy.avatar} name={buddy.name} size={60} online={knownPresence(buddy)} />
         <View style={{ flex: 1, gap: 2 }}>
           <Row>
             <Text style={typography.heading} numberOfLines={1}>
@@ -44,7 +45,7 @@ export const BuddyCard = React.memo(({ buddy, actions }: { buddy: BuddyProfile; 
           </Row>
           {buddy.inactive && <Text style={[typography.tiny, { color: colors.textDim }]}>{tr('Не активний')}</Text>}
           <Text style={typography.small} numberOfLines={1}>
-            📍 {buddy.locationName} • {formatDistance(buddy.distanceKm)}
+            📍 {formatPlaceAndDistance(buddy.locationName, buddy.distanceKm)}
           </Text>
           <Text style={[typography.small, { color: colors.amberSoft }]} numberOfLines={1}>
             {MOOD_METADATA[buddy.currentMood]?.emoji} {tr(MOOD_METADATA[buddy.currentMood]?.label ?? '')}
@@ -84,7 +85,7 @@ export const BuddyTile = React.memo(({ buddy, actions }: { buddy: BuddyProfile; 
   const tr = useTr();
   return (
   <Pressable accessibilityRole="button" accessibilityLabel={tr('Профіль {name}', { name: buddy.name })} onPress={() => actions.onDetails(buddy)} style={styles.tile}>
-    <Avatar uri={buddy.avatar} name={buddy.name} size={64} online={buddy.online} />
+    <Avatar uri={buddy.avatar} name={buddy.name} size={64} online={knownPresence(buddy)} />
     <Text style={typography.heading} numberOfLines={1}>
       {buddy.name}, {buddy.age}
     </Text>
@@ -105,7 +106,7 @@ export const BuddySheet = ({ buddy, actions, onClose }: { buddy: BuddyProfile | 
     {buddy && (
       <View style={{ gap: spacing.md }}>
         <Row style={{ gap: spacing.md }}>
-          <Avatar uri={buddy.avatar} name={buddy.name} size={72} online={buddy.online} />
+          <Avatar uri={buddy.avatar} name={buddy.name} size={72} online={knownPresence(buddy)} />
           <View style={{ flex: 1 }}>
             <Text style={typography.heading}>
               {buddy.name}, {buddy.age}

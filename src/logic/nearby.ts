@@ -62,6 +62,12 @@ export const isInactive = (lastSeenAt: string | undefined, now: number): boolean
   return t === null || now - t > INACTIVE_AFTER_MS;
 };
 
+/**
+ * What the green dot may claim about a person. Discovery never reveals presence (privacy), so "not online" only means
+ * "unknown": returns true when they are known to be here and undefined otherwise, never a misleading "offline".
+ */
+export const knownPresence = (person: { online?: boolean }): true | undefined => (person.online === true ? true : undefined);
+
 export const isOnline = (lastSeenAt: string | undefined, now: number): boolean => {
   const t = seenAt(lastSeenAt);
   return t !== null && now - t <= ONLINE_WITHIN_MS;

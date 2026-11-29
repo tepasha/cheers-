@@ -12,6 +12,7 @@ import { MAX_GROUP_MEMBERS } from '../logic/chats';
 import { createGroupChat, deleteChat } from '../store/thunks/social';
 import { ChatParticipant, ChatThread } from '../types';
 import { useTr } from '../hooks/useT';
+import { knownPresence } from '../logic/nearby';
 
 const GROUP_EMOJIS = ['🍻', '🍺', '🥂', '🍷', '🎲', '💻', '🎷', '⚽'];
 
@@ -58,7 +59,7 @@ export const ChatsScreen = () => {
               uri={item.isGroup ? undefined : item.buddy.avatar}
               name={item.isGroup ? item.groupAvatar || item.groupName : item.buddy.name}
               size={52}
-              online={item.isGroup ? undefined : item.buddy.online}
+              online={item.isGroup ? undefined : knownPresence(item.buddy)}
             />
             <View style={{ flex: 1, gap: 2 }}>
               <Row style={{ justifyContent: 'space-between' }}>

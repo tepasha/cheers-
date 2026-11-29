@@ -102,6 +102,10 @@ export const ALL_ACHIEVEMENTS: Omit<AchievementItem, 'isUnlocked' | 'unlockedAt'
   },
 ];
 
+/** Bonus XP for actions that can be undone; undoing takes the same amount back, so repeating them earns nothing */
+export const MEETUP_XP = 75;
+export const FRIEND_XP = 50;
+
 export const EMPTY_GAMIFICATION_STATE: UserGamificationState = {
   xp: 0,
   level: 1,
@@ -255,7 +259,8 @@ export function applyBonusXp(
   xpAmount: number
 ): { updatedState: UserGamificationState; didLevelUp: boolean } {
   const prev = getLevelInfo(current.xp);
-  const xp = current.xp + xpAmount;
+  // Negative amounts take back a reward whose action was undone; XP never goes below zero
+  const xp = Math.max(0, current.xp + xpAmount);
   const next = getLevelInfo(xp);
   return {
     updatedState: { ...current, xp, level: next.currentLevel.level },

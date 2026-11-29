@@ -121,6 +121,34 @@ describe('nearby people listener', () => {
     expect(people[0].preferredDrinks).toEqual(['craft']);
     expect(people[0].paymentRule).toBe('not_specified');
   });
+
+  it('retries after the server rate limit instead of waiting a whole minute, and stops retrying once unsubscribed', async () => {
+    vi.useFakeTimers();
+    try {
+      const cb = vi.fn();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      callable.mockRejectedValueOnce(Object.assign(new Error('Try again later'), { code: 'functions/resource-exhausted' }));
+      callable.mockResolvedValueOnce({ data: [{ id: 'bob', name: 'Bob', lat: 50.451, lng: 30.521 }] });
+      const stop = svc.subscribeToPublicBuddies('alice', { lat: 50.45, lng: 30.52 }, cb);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(cb).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(cb).toHaveBeenCalledTimes(1);
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+      stop();
+
+      callable.mockRejectedValueOnce(Object.assign(new Error('Try again later'), { code: 'functions/resource-exhausted' }));
+      const stopped = svc.subscribeToPublicBuddies('alice', { lat: 50.45, lng: 30.52 }, cb);
+      await vi.advanceTimersByTimeAsync(0);
+      stopped();
+      const calls = callable.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(callable.mock.calls.length).toBe(calls);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('live tables listener', () => {

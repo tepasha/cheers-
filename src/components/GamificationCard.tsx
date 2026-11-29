@@ -44,7 +44,7 @@ export const GamificationCard = () => {
         type: 'system',
         title: `🎉 +${result.earnedXp} XP!`,
         body: tr('Успішний чекін у «{bar}»', { bar: bar.trim() }),
-        subtitle: result.didLevelUp ? tr('Новий рівень: {title} {badgeEmoji}', { title: result.newLevel.title, badgeEmoji: result.newLevel.badgeEmoji }) : result.unlockedAchievements.map((a) => `${a.icon} ${a.title}`).join(', ') || undefined,
+        subtitle: result.didLevelUp ? tr('Новий рівень: {title} {badgeEmoji}', { title: tr(result.newLevel.title), badgeEmoji: result.newLevel.badgeEmoji }) : result.unlockedAchievements.map((a) => `${a.icon} ${tr(a.title)}`).join(', ') || undefined,
       })
     );
     setBar('');
@@ -66,7 +66,7 @@ export const GamificationCard = () => {
         </Row>
         <XpBar percent={progress.progressPercent} />
         <Text style={typography.tiny}>
-          {nextLevel ? tr('Ще {xpNeededForNextLevel} XP до «{title} {badgeEmoji}»', { xpNeededForNextLevel: progress.xpNeededForNextLevel, title: nextLevel.title, badgeEmoji: nextLevel.badgeEmoji }) : tr('Максимальний рівень досягнуто 👑')}
+          {nextLevel ? tr('Ще {xpNeededForNextLevel} XP до «{title} {badgeEmoji}»', { xpNeededForNextLevel: progress.xpNeededForNextLevel, title: tr(nextLevel.title), badgeEmoji: nextLevel.badgeEmoji }) : tr('Максимальний рівень досягнуто 👑')}
         </Text>
         <Row>
           <Button label={tr('Відмітити візит')} icon="map-pin" small onPress={() => setShowCheckIn(true)} style={{ flex: 1 }} />

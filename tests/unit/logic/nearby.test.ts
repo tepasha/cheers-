@@ -7,6 +7,7 @@ import {
   distanceKmBetween,
   isInactive,
   isOnline,
+  knownPresence,
   nearbyQueryBounds,
   pickNearby,
   publicGeohash,
@@ -108,5 +109,13 @@ describe('geometry helpers', () => {
   it('the stored geohash is fine enough to tell neighbouring 20 m cells apart from far places', () => {
     expect(publicGeohash(50.45, 30.52)).toHaveLength(9);
     expect(publicGeohash(50.45, 30.52).slice(0, 5)).toBe(publicGeohash(50.4502, 30.5202).slice(0, 5));
+  });
+});
+
+describe('knownPresence', () => {
+  it('claims "online" only when it is known, and never a guessed "offline"', () => {
+    expect(knownPresence({ online: true })).toBe(true);
+    expect(knownPresence({ online: false })).toBeUndefined();
+    expect(knownPresence({})).toBeUndefined();
   });
 });

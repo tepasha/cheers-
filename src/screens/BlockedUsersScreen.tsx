@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectBlockedUsers } from '../store/selectors';
 import { unblockUser } from '../store/thunks/safety';
 import { useTr } from '../hooks/useT';
+import { AdBanner } from '../components/AdBanner';
 
 export const BlockedUsersScreen = () => {
   const tr = useTr();
@@ -36,6 +37,7 @@ export const BlockedUsersScreen = () => {
           </Card>
         )}
       />
+      <AdBanner visible />
     </SafeAreaView>
   );
 };

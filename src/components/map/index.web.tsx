@@ -22,6 +22,7 @@ interface MapViewProps {
   children?: React.ReactNode;
   // Accepted and ignored so MapScreen compiles against both implementations
   userInterfaceStyle?: string;
+  customMapStyle?: unknown;
   showsCompass?: boolean;
   toolbarEnabled?: boolean;
 }
@@ -80,6 +81,9 @@ export const Marker = ({ coordinate, pinColor = 'red', title, identifier, onPres
 };
 
 /** The accuracy circle has no list equivalent */
+/** The list stand-in is already drawn in the app's dark theme */
+export const DARK_MAP_STYLE: unknown[] = [];
+
 export const Circle = (_props: Record<string, unknown>) => null;
 
 const styles = StyleSheet.create({

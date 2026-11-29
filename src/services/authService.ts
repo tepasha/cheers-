@@ -64,6 +64,10 @@ export function describeAuthError(err: unknown): string {
       return ph('Google не підтвердив вхід. Перевірте GOOGLE_WEB_CLIENT_ID');
     case 'apple/no-token':
       return ph('Apple не підтвердив вхід. Спробуйте ще раз');
+    // iOS refuses before asking anything when no Apple ID is signed in on the device (it shows its own prompt first)
+    case 'ERR_REQUEST_UNKNOWN':
+    case 'ERR_REQUEST_FAILED':
+      return ph('Не вдалося увійти через Apple. Перевірте, що на пристрої виконано вхід в Apple ID (Параметри)');
     case 'functions/unavailable':
     case 'functions/deadline-exceeded':
       return ph('Немає зв’язку з мережею');

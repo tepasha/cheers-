@@ -43,7 +43,8 @@ export interface BuddyProfile {
   currentMood: MoodType;
   favoriteBars: string[];
   talkTopics: string[];
-  online: boolean;
+  /** Present only when known; discovery does not reveal presence (privacy), so strangers have none */
+  online?: boolean;
   /** ISO time the person last had the app open; drives the online dot and the "inactive" mark */
   lastSeenAt?: string;
   /** No visit for a week (computed when the profile arrives): shown as "inactive" instead of being hidden */
@@ -191,7 +192,7 @@ export type ActiveTab = 'discover' | 'map' | 'radar' | 'hangouts' | 'friends' | 
 
 export type DeviceMode = 'iphone' | 'android' | 'fluid';
 
-export type AppLanguage = 'uk' | 'en' | 'pl' | 'de';
+export type AppLanguage = 'uk' | 'en';
 
 export interface LanguageMeta {
   code: AppLanguage;
@@ -206,7 +207,6 @@ export interface GeoBlockInfo {
   reason: string;
   detectedCountry?: string;
   detectedTimezone?: string;
-  isSimulated?: boolean;
 }
 
 export interface AuthUser {

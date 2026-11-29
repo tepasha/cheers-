@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle,  } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle,  } from 'react-native';
 import { Image } from 'expo-image';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -52,6 +52,7 @@ export const Button = ({
   onPress,
   variant = 'primary',
   icon,
+  leading,
   disabled,
   loading,
   small,
@@ -61,6 +62,8 @@ export const Button = ({
   onPress: () => void;
   variant?: ButtonVariant;
   icon?: IconName;
+  /** A custom element before the label (a brand logo) instead of a Feather icon */
+  leading?: React.ReactNode;
   disabled?: boolean;
   loading?: boolean;
   small?: boolean;
@@ -90,7 +93,7 @@ export const Button = ({
         <ActivityIndicator size="small" color={palette.fg} />
       ) : (
         <>
-          {icon && <Icon name={icon} size={small ? 14 : 16} color={palette.fg} />}
+          {leading ?? (icon && <Icon name={icon} size={small ? 14 : 16} color={palette.fg} />)}
           <Text style={[styles.buttonLabel, small && { fontSize: 12 }, { color: palette.fg }]}>{label}</Text>
         </>
       )}
@@ -237,7 +240,7 @@ export const Sheet = ({
   const insets = useSafeAreaInsets();
   return (
     <ModalLayer visible={visible} onClose={onClose}>
-      <KeyboardAvoidingView style={styles.sheetBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.sheetBackdrop} behavior="padding">
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={tr('Закрити')} />
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
           <View style={styles.sheetHeader}>

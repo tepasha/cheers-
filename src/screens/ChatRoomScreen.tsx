@@ -25,6 +25,8 @@ import { ph } from '../services/i18nService';
 import { DateTimeField } from '../components/DateTimeField';
 import { addDays, formatDateInput, toIsoDateTime } from '../logic/dateInput';
 import { useCurrentTime } from '../hooks/useCurrentTime';
+import { knownPresence } from '../logic/nearby';
+import { AdBanner } from '../components/AdBanner';
 
 const QUICK_TIMES = [
   { label: ph('Сьогодні о 19:00'), days: 0, time: '19:00' },
@@ -77,9 +79,9 @@ export const ChatRoomScreen = ({ navigation, route }: RootScreenProps<'ChatRoom'
   const title = chat.isGroup ? `${chat.groupAvatar ?? '👥'} ${chat.groupName}` : chat.buddy.name;
   const subtitle = chat.isGroup
     ? `${tr('Учасників: {count}', { count: (chat.participants?.length ?? 0) + 1 })}${chat.groupTopic ? ` • ${chat.groupTopic}` : ''}`
-    : chat.buddy.online
+    : knownPresence(chat.buddy)
       ? tr('онлайн')
-      : tr('офлайн');
+      : undefined; // presence is not shared, so say nothing rather than a wrong "offline"
 
   const send = () => {
     const text = draft.trim();
@@ -101,22 +103,27 @@ export const ChatRoomScreen = ({ navigation, route }: RootScreenProps<'ChatRoom'
           onPress={() => chat.isGroup && setSheet('group')}
           style={styles.headerTitle}
         >
-          <Avatar uri={chat.isGroup ? undefined : chat.buddy.avatar} name={chat.isGroup ? chat.groupName : chat.buddy.name} size={38} online={chat.isGroup ? undefined : chat.buddy.online} />
+          <Avatar uri={chat.isGroup ? undefined : chat.buddy.avatar} name={chat.isGroup ? chat.groupName : chat.buddy.name} size={38} online={chat.isGroup ? undefined : knownPresence(chat.buddy)} />
           <View style={{ flex: 1 }}>
             <Text style={typography.heading} numberOfLines={1}>
               {title}
             </Text>
-            <Text style={typography.tiny} numberOfLines={1}>
-              {subtitle}
-            </Text>
+            {subtitle ? (
+              <Text style={typography.tiny} numberOfLines={1}>
+                {subtitle}
+              </Text>
+            ) : null}
           </View>
         </Pressable>
         <IconButton icon="shield" label={tr('Шифрування')} onPress={() => setSheet('security')} />
         <IconButton icon="alert-triangle" label="SOS" color={colors.red} onPress={() => setShowSos(true)} />
         <IconButton icon="more-vertical" label={tr('Меню')} onPress={() => setSheet('menu')} />
       </View>
+      {/* Under the header, not by the message field: a banner next to "send" would draw accidental taps (AdMob policy) */}
+      <AdBanner visible placement="top" />
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* "padding" on Android too: with edge-to-edge (Expo SDK 54+) the window no longer resizes for the keyboard */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <FlatList
           inverted
           keyboardShouldPersistTaps="handled"

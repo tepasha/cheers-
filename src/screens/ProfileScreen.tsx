@@ -13,7 +13,7 @@ import { GamificationCard } from '../components/GamificationCard';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectLocation, selectSettings, selectUser } from '../store/selectors';
 import { profileUpdated } from '../store/slices/authSlice';
-import { batterySaverSet, languageChosen, pushSettingsUpdated, ruBlockSimulationSet, locationSharingSet } from '../store/slices/settingsSlice';
+import { batterySaverSet, languageChosen, pushSettingsUpdated, locationSharingSet } from '../store/slices/settingsSlice';
 import { locationUpdated } from '../store/slices/locationSlice';
 import { removeFavoriteVenue } from '../store/thunks/favorites';
 import { deleteAccount, logout } from '../store/thunks/auth';
@@ -194,19 +194,6 @@ export const ProfileScreen = () => {
           <Button label={tr('Ліцензії зображень')} icon="file-text" small variant="secondary" onPress={() => setLicensesVisible(true)} />
         </View>
 
-        {__DEV__ && (
-          <>
-            <SectionTitle>{tr('Тестування (лише в розробці)')}</SectionTitle>
-            <Card>
-              <SettingRow
-                title={tr('Симуляція гео-блокування РФ')}
-                subtitle={tr('Показує екран блокування (для перевірки)')}
-                value={settings.simulateRuBlock}
-                onChange={(v) => dispatch(ruBlockSimulationSet(v))}
-              />
-            </Card>
-          </>
-        )}
 
         <Button label={tr('Вийти')} icon="log-out" variant="danger" onPress={confirmLogout} style={{ marginTop: spacing.xl }} />
         <Button label={tr('Видалити акаунт')} icon="trash-2" variant="ghost" small onPress={() => setDeleting(true)} style={{ marginTop: spacing.sm }} />

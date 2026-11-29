@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectBuddies, selectHangouts, selectLocation } from '../store/selectors';
 import { closeHangout, joinHangout, openDirectChat, publishHangout } from '../store/thunks/social';
 import { HangoutAlert } from '../types';
+import { placeholderBuddy } from '../logic/chats';
 import { GOOGLE_MAPS_VENUES } from '../data/venuesData';
 import { useTr } from '../hooks/useT';
 
@@ -44,14 +45,12 @@ export const HangoutsScreen = () => {
 
   const chatWithHost = useCallback(
     (h: HangoutAlert) => {
-      const host = buddies.find((b) => b.id === h.userId);
-      if (!host) {
-        Alert.alert(tr('Недоступно'), tr('Профіль організатора зараз не в мережі.'));
-        return;
-      }
+      // The host is on the people list only while sharing location nearby; the table itself names them, which is
+      // enough to open the chat (tables of blocked people are already hidden by selectHangouts)
+      const host = buddies.find((b) => b.id === h.userId) ?? placeholderBuddy(h.userId, h.userName, h.userAvatar);
       navigation.navigate('ChatRoom', { chatId: dispatch(openDirectChat(host)) });
     },
-    [buddies, dispatch, navigation, tr]
+    [buddies, dispatch, navigation]
   );
 
   const confirmClose = (h: HangoutAlert) =>

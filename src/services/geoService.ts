@@ -1,3 +1,4 @@
+import { ph } from './i18nService';
 // Geo location simulation & calculations for RadarView
 export interface UserGeoLocation {
   lat: number;
@@ -93,10 +94,11 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
 ];
 
+/** Where the map stands until the real position is known: Lima, Peru (and the UI is in English there) */
 export const INITIAL_USER_LOCATION: UserGeoLocation = {
-  lat: 50.4635,
-  lng: 30.5180,
-  locationName: 'Київ, Поділ (Контрактова площа)',
+  lat: -12.0464,
+  lng: -77.0428,
+  locationName: ph('Ліма, Перу'),
   accuracyMeters: 6,
   lastUpdated: 'Щойно',
   isSimulated: true,
@@ -155,6 +157,12 @@ export function formatDistance(distanceKm: number): string {
     return `${meters} м`;
   }
   return `${distanceKm.toFixed(1)} км`;
+}
+
+/** "Podil • 660 м", or just "660 м" when the place is unknown (discovery never shares a place name) */
+export function formatPlaceAndDistance(locationName: string | undefined, distanceKm: number): string {
+  const place = locationName?.trim();
+  return place ? `${place} • ${formatDistance(distanceKm)}` : formatDistance(distanceKm);
 }
 
 /**

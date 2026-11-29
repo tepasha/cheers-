@@ -82,11 +82,11 @@ describe('registerPush', () => {
   it('registers the phone for the signed-in account and remembers the token', async () => {
     register.mockResolvedValue({ status: 'registered', token: TOKEN, platform: 'ios' });
     const s = makeStore();
-    s.dispatch(languageChosen('pl'));
+    s.dispatch(languageChosen('en'));
 
     expect(await run(s, registerPush({ ask: true }))).toBe('registered');
     expect(register).toHaveBeenCalledWith(true);
-    expect(sync.saveDevice).toHaveBeenCalledWith('me', TOKEN, 'ios', 'pl', expect.any(Number));
+    expect(sync.saveDevice).toHaveBeenCalledWith('me', TOKEN, 'ios', 'en', expect.any(Number));
     expect(st(s).settings.push).toMatchObject({ webPushEnabled: true, deviceToken: TOKEN });
   });
 

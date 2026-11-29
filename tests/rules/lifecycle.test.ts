@@ -209,9 +209,9 @@ describe('people nearby, through the real client', () => {
     const found = await nearby();
     const by = (id: string) => found.find((b) => b.id === id)!;
     expect(found.map((b) => b.id).sort()).toEqual(['away', 'here', 'never']);
-    expect(by('here').online).toBe(false);
+    expect(by('here').online).toBeUndefined(); // presence is never revealed, not even as "offline"
     expect(by('here').lastSeenAt).toBeUndefined();
-    expect(by('away').online).toBe(false);
+    expect(by('away').online).toBeUndefined();
     expect(by('away').lastSeenAt).toBeUndefined();
     expect(by('never').lastSeenAt).toBeUndefined();
   });
@@ -238,6 +238,19 @@ describe('people nearby, through the real client', () => {
     as('alice');
     await adminDb.doc('users/alice').set({ id: 'alice', name: 'Alice' });
     await svc.touchPresence('alice');
+    const seen = (await adminDb.doc('users/alice').get()).data()!.lastSeenAt as string;
+    expect(Date.now() - Date.parse(seen)).toBeLessThan(10_000);
+  });
+
+  it('touchPresence before the profile exists is a quiet no-op, and the first profile save marks the visit', async () => {
+    as('alice');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await svc.touchPresence('alice');
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+    expect((await adminDb.doc('users/alice').get()).exists).toBe(false);
+
+    await svc.saveUserProfile({ id: 'alice', name: 'Alice' });
     const seen = (await adminDb.doc('users/alice').get()).data()!.lastSeenAt as string;
     expect(Date.now() - Date.parse(seen)).toBeLessThan(10_000);
   });
