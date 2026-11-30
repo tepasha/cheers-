@@ -1,14 +1,15 @@
 # Перевірка залежностей перед релізом
 
-Стан перевірки: **2026-10-07**. Запуск: `node scripts/dependency-audit.mjs` після `npm ci` у корені та `functions/`. Цей gate включений до CI; нові advisories, завершення строку винятку чи помилка registry зупиняють перевірку.
+Стан перевірки: **2026-11-30**. Запуск: `node scripts/dependency-audit.mjs` після `npm ci` у корені та `functions/`. Цей gate включений до CI; нові advisories, завершення строку винятку чи помилка registry зупиняють перевірку.
 
-`npm audit` для root показує **19 high записів**, які походять від **двох advisories** у транзитивних залежностях інструментів збірки. Functions має **0** записів. Gate з винятками проходить; це не означає відсутності вразливостей.
+`npm audit` показує **0** записів і для root, і для `functions/`. Активних винятків немає ([dependency-audit-exceptions.json](dependency-audit-exceptions.json) порожній).
 
-| Пакет | Ризик і межі поточного використання | Виняток діє до |
-| --- | --- | --- |
-| `braces` 3.0.3 | [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm). Metro/micromatch обробляє glob patterns із репозиторію; застосунок не передає в нього користувацькі шаблони. | 2026-11-06, 00:00 UTC |
-| `node-forge` 1.4.0 | [GHSA-86w9-cpqp-85rv](https://github.com/advisories/GHSA-86w9-cpqp-85rv). Expo CLI використовує certificate/signature tooling; код застосунку не імпортує пакет, OTA code signing не налаштований. Зміна схеми підписання потребує нового перегляду ризику. | 2026-11-06, 00:00 UTC |
+## Що змінено 2026-11-30
 
-На дату перевірки advisories не вказують patched version. Обмежені за строком винятки записані в [dependency-audit-exceptions.json](dependency-audit-exceptions.json); вони не прибирають advisory і не гарантують безпечності пакета. Оператор релізу має прийняти цей залишковий ризик або відкласти публікацію до виправлення upstream. Відсутність npm advisories у backend також не доводить відсутності всіх дефектів.
+- `npm audit fix` (без `--force`) у root і `functions/` оновив транзитивні пакети, зокрема `node-forge` до 1.4.4 (закриває GHSA-86w9-cpqp-85rv) і `braces`/`micromatch` (закриває GHSA-vfj7-8cjw-p6xm). Попередні винятки для цих advisories прострочилися 2026-11-06 і видалені.
+- `@expo/fingerprint` тягнув вразливу версію `minimatch`; її піднято через `overrides` у `package.json` (`"@expo/fingerprint": { "minimatch": "11.0.9" }`). Fingerprint runtime version до і після зміни однаковий, тож наявні dev/preview збірки й OTA-оновлення сумісні.
+- Після оновлення пройшли lint, tests, export bundle, `expo prebuild` і build Cloud Functions.
 
-До завершення строку перегляньте upstream fixes і оновіть сумісні з Expo пакети. Не розширюйте винятки автоматично й не використовуйте `npm audit fix --force` без перевірки SDK, native plugins і tests. Повторіть gate на точному коміті релізу; registry advisory database може змінитися після цього звіту.
+## Правила
+
+Нові винятки додавайте лише з обмеженим строком і обґрунтуванням; вони не прибирають advisory і не гарантують безпечності пакета. Не використовуйте `npm audit fix --force` без перевірки SDK, native plugins і tests. Повторіть gate на точному коміті релізу; registry advisory database може змінитися після цього звіту. Відсутність npm advisories не доводить відсутності всіх дефектів.
