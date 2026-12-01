@@ -26,11 +26,9 @@ SIZES = {
     "google-play/phone": (1080, 1920),
 }
 
-# (file stem, headline, subline). The map is the Android capture on both stores: the iOS simulator on this Mac
-# cannot render Apple Maps tiles, the real iPhone app shows the same dark map.
+# (file stem, headline, subline)
 SLIDES = [
     ("01-discover", "Знайди компанію поруч", "Люди, які зараз шукають, з ким випити"),
-    ("02-map", "Бари й столики на мапі", "Темна мапа Києва з усіма закладами"),
     ("03-hangouts", "Приєднуйся до столика", "Відкритий клич — і за 10 хвилин ти вже там"),
     ("04-chat", "Домовляйся в чаті", "Повідомлення зберігаються зашифрованими"),
     ("05-profile", "Рівні та досягнення", "XP за живі зустрічі, а не за скролінг"),
@@ -41,7 +39,7 @@ CROP = {"ios": (170, 70), "android": (110, 80)}
 
 
 def load_screen(stem: str, platform: str) -> Image.Image:
-    """Prefers the platform's own capture, falls back to the other one (map is Android-only, chat is iOS-only)."""
+    """Prefers the platform's own capture, falls back to the other one (e.g. chat is iOS-only)."""
     for p in (platform, "android" if platform == "ios" else "ios"):
         f = SRC / p / f"{stem}.png"
         if f.exists():

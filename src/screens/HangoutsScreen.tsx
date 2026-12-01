@@ -15,7 +15,6 @@ import { selectBuddies, selectHangouts, selectLocation } from '../store/selector
 import { closeHangout, joinHangout, openDirectChat, publishHangout } from '../store/thunks/social';
 import { HangoutAlert } from '../types';
 import { placeholderBuddy } from '../logic/chats';
-import { GOOGLE_MAPS_VENUES } from '../data/venuesData';
 import { useTr } from '../hooks/useT';
 
 type Tab = 'live' | 'scheduled';
@@ -155,28 +154,15 @@ const CreateHangoutSheet = ({ visible, onClose }: { visible: boolean; onClose: (
   const [drink, setDrink] = useState(tr('Крафтове пиво & Сидр'));
   const [description, setDescription] = useState('');
   const [slots, setSlots] = useState(2);
-  const [venueCoords, setVenueCoords] = useState<{ lat: number; lng: number } | null>(null);
-
-  const nearbyVenues = useMemo(
-    () =>
-      [...GOOGLE_MAPS_VENUES]
-        .map((v) => ({ v, d: Math.hypot(v.lat - location.lat, v.lng - location.lng) }))
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 10)
-        .map(({ v }) => v),
-    [location.lat, location.lng]
-  );
 
   const reset = () => {
     setBar('');
     setArea('');
     setDescription('');
     setSlots(2);
-    setVenueCoords(null);
   };
 
   const publish = () => {
-    const coords = venueCoords ?? { lat: location.lat, lng: location.lng };
     dispatch(
       publishHangout({
         id: `hangout-${Date.now()}`,
@@ -190,8 +176,8 @@ const CreateHangoutSheet = ({ visible, onClose }: { visible: boolean; onClose: (
         createdAt: tr('Щойно'),
         slotsAvailable: slots,
         participantsCount: 1,
-        lat: coords.lat,
-        lng: coords.lng,
+        lat: location.lat,
+        lng: location.lng,
         status: 'active',
         isLive: true,
         joinedUsers: [user.id],
@@ -208,22 +194,7 @@ const CreateHangoutSheet = ({ visible, onClose }: { visible: boolean; onClose: (
       title={tr('Новий клич')}
       footer={<Button label={tr('Опублікувати')} icon="radio" disabled={!bar.trim()} onPress={publish} />}
     >
-      <Text style={typography.label}>{tr('ЗАКЛАДИ ПОРУЧ')}</Text>
-      <Row style={{ flexWrap: 'wrap', marginVertical: spacing.sm }}>
-        {nearbyVenues.map((v) => (
-          <Chip
-            key={v.id}
-            label={v.name}
-            selected={bar === v.name}
-            onPress={() => {
-              setBar(v.name);
-              setArea(`${v.cityName}, ${v.district}`);
-              setVenueCoords({ lat: v.lat, lng: v.lng });
-            }}
-          />
-        ))}
-      </Row>
-      <Field label={tr('ЗАКЛАД')} value={bar} onChangeText={(t) => { setBar(t); setVenueCoords(null); }} placeholder={tr('напр. Squat 17b, Win Bar…')} />
+      <Field label={tr('ЗАКЛАД')} value={bar} onChangeText={setBar} placeholder={tr('напр. Squat 17b, Win Bar…')} />
       <Field label={tr('РАЙОН')} value={area} onChangeText={setArea} placeholder={location.locationName} />
       <Field label={tr('ЩО П’ЄМО')} value={drink} onChangeText={setDrink} />
       <Field label={tr('ОПИС')} value={description} onChangeText={setDescription} multiline placeholder={tr('Де сидимо, яка атмосфера, що обговорюємо…')} maxLength={240} />

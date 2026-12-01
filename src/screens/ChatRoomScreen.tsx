@@ -14,7 +14,6 @@ import { makeSelectChat, selectBuddies } from '../store/selectors';
 import { chatOpened } from '../store/slices/uiSlice';
 import { addGroupParticipants, deleteChat, respondToProposal, sendMessage } from '../store/thunks/social';
 import { blockUser } from '../store/thunks/safety';
-import { GOOGLE_MAPS_VENUES } from '../data/venuesData';
 import { MAX_GROUP_MEMBERS } from '../logic/chats';
 import { cryptoService } from '../services/cryptoService';
 import { Message } from '../types';
@@ -368,7 +367,6 @@ const ProposalSheet = ({
   const [address, setAddress] = useState('');
   const [date, setDate] = useState(() => formatDateInput(new Date()));
   const [time, setTime] = useState('20:30');
-  const kyiv = useMemo(() => GOOGLE_MAPS_VENUES.filter((v) => v.cityId === 'kyiv').slice(0, 12), []);
   const now = useCurrentTime();
   const today = new Date(now);
   const iso = toIsoDateTime(date, time);
@@ -385,20 +383,6 @@ const ProposalSheet = ({
       title={tr('Запропонувати місце')}
       footer={<Button label={tr('Надіслати пропозицію')} icon="send" disabled={!bar.trim() || !future} onPress={send} />}
     >
-      <Text style={typography.label}>{tr('ПОПУЛЯРНІ ЗАКЛАДИ')}</Text>
-      <Row style={{ flexWrap: 'wrap', marginVertical: spacing.sm }}>
-        {kyiv.map((v) => (
-          <Chip
-            key={v.id}
-            label={v.name}
-            selected={bar === v.name}
-            onPress={() => {
-              setBar(v.name);
-              setAddress(`${v.district}, ${v.address}`);
-            }}
-          />
-        ))}
-      </Row>
       <Field label={tr('ЗАКЛАД')} value={bar} onChangeText={setBar} placeholder={tr('Назва бару')} />
       <Field label={tr('АДРЕСА')} value={address} onChangeText={setAddress} placeholder={tr('Вулиця, район')} />
       <Text style={typography.label}>{tr('КОЛИ')}</Text>

@@ -1,6 +1,6 @@
 import { dialogs as Alert } from '../services/dialogs';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Circle, DARK_MAP_STYLE, MapView, Marker, type Region } from '../components/map';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -11,18 +11,14 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectBuddies, selectHangouts, selectLocation } from '../store/selectors';
 import { locationUpdated } from '../store/slices/locationSlice';
 import { joinHangout, openDirectChat } from '../store/thunks/social';
-import { removeFavoriteVenue, saveFavoriteVenue } from '../store/thunks/favorites';
-import { CATEGORY_CONFIG, GOOGLE_MAPS_VENUES, VenuePlace } from '../data/venuesData';
-import { PRESET_LOCATIONS, PresetLocation, formatDistance, formatPlaceAndDistance, calculateDistanceKm } from '../services/geoService';
+import { PRESET_LOCATIONS, PresetLocation, formatPlaceAndDistance } from '../services/geoService';
 import { requestDeviceLocation } from '../services/locationService';
 import { formatClock } from '../utils/time';
-import { analyticsService } from '../services/analyticsService';
 import { BuddyProfile, HangoutAlert } from '../types';
 import { useTr } from '../hooks/useT';
 import { knownPresence } from '../logic/nearby';
 
 type Selection =
-  | { kind: 'venue'; venue: VenuePlace }
   | { kind: 'buddy'; buddy: BuddyProfile }
   | { kind: 'hangout'; hangout: HangoutAlert };
 
@@ -36,14 +32,11 @@ export const MapScreen = () => {
   const location = useAppSelector(selectLocation);
   const buddies = useAppSelector(selectBuddies);
   const hangouts = useAppSelector(selectHangouts);
-  const favorites = useAppSelector((s) => s.favorites.items);
   const userId = useAppSelector((s) => s.auth.user.id);
   const [selected, setSelection] = useState<Selection | null>(null);
   const currentHangout = selected?.kind === 'hangout' ? hangouts.find((h) => h.id === selected.hangout.id) : undefined;
   const selection: Selection | null = selected?.kind === 'hangout' ? (currentHangout ? { kind: 'hangout', hangout: currentHangout } : null) : selected;
   const [locating, setLocating] = useState(false);
-
-  const favoriteIds = useMemo(() => new Set(favorites.map((f) => f.id)), [favorites]);
 
   const goTo = useCallback((lat: number, lng: number) => mapRef.current?.animateToRegion(regionFor(lat, lng), 500), []);
 
@@ -74,18 +67,7 @@ export const MapScreen = () => {
     goTo(real.lat, real.lng);
   };
 
-  const select = (s: Selection) => {
-    setSelection(s);
-    if (s.kind === 'venue') analyticsService.trackVenueView(s.venue.id, s.venue.name, s.venue.category);
-  };
-
-  const toggleFavorite = (v: VenuePlace) => {
-    if (favoriteIds.has(v.id)) dispatch(removeFavoriteVenue(v.id));
-    else
-      dispatch(
-        saveFavoriteVenue({ id: v.id, name: v.name, area: `${v.cityName}, ${v.district}`, category: v.categoryLabel, lat: v.lat, lng: v.lng })
-      );
-  };
+  const select = setSelection;
 
   const openChat = (b: BuddyProfile) => navigation.navigate('ChatRoom', { chatId: dispatch(openDirectChat(b)) });
 
@@ -118,20 +100,6 @@ export const MapScreen = () => {
         >
           <Circle center={{ latitude: location.lat, longitude: location.lng }} radius={Math.max(location.accuracyMeters, 25)} strokeColor={colors.amber} fillColor="rgba(245,158,11,0.18)" />
           <Marker coordinate={{ latitude: location.lat, longitude: location.lng }} title={tr('Ви тут')} pinColor="blue" tracksViewChanges={false} />
-
-          {GOOGLE_MAPS_VENUES.map((v) => (
-            <Marker
-              key={v.id}
-              identifier={v.name}
-              coordinate={{ latitude: v.lat, longitude: v.lng }}
-              pinColor={CATEGORY_CONFIG[v.category].pinColor}
-              onPress={(e) => {
-                e.stopPropagation();
-                select({ kind: 'venue', venue: v });
-              }}
-              tracksViewChanges={false}
-            />
-          ))}
 
           {buddies.map((b) => (
             <Marker
@@ -169,14 +137,6 @@ export const MapScreen = () => {
         {selection && (
           <View style={styles.detail} pointerEvents="box-none">
             <Card style={{ gap: spacing.sm }}>
-              {selection.kind === 'venue' && (
-                <VenueDetail
-                  venue={selection.venue}
-                  distanceKm={calculateDistanceKm(location.lat, location.lng, selection.venue.lat, selection.venue.lng)}
-                  isFavorite={favoriteIds.has(selection.venue.id)}
-                  onToggleFavorite={() => toggleFavorite(selection.venue)}
-                />
-              )}
               {selection.kind === 'buddy' && (
                 <>
                   <Row style={{ gap: spacing.md }}>
@@ -222,41 +182,6 @@ export const MapScreen = () => {
       </View>
     </SafeAreaView>
   );
-};
-
-const VenueDetail = ({
-  venue,
-  distanceKm,
-  isFavorite,
-  onToggleFavorite,
-}: {
-  venue: VenuePlace;
-  distanceKm: number;
-  isFavorite: boolean;
-  onToggleFavorite: () => void;
-}) => {
-  const tr = useTr();
-  return (
-  <>
-    <Row style={{ justifyContent: 'space-between' }}>
-      <View style={{ flex: 1 }}>
-        <Text style={typography.heading}>
-          {CATEGORY_CONFIG[venue.category].icon} {venue.name}
-        </Text>
-        <Text style={typography.small}>
-          {venue.categoryLabel} • ⭐ {venue.rating} ({venue.reviewCount}) • {venue.priceTier}
-        </Text>
-      </View>
-      <IconButton icon={isFavorite ? 'heart' : 'heart'} label={isFavorite ? tr('Прибрати з улюблених') : tr('В улюблені')} color={isFavorite ? colors.red : colors.textDim} onPress={onToggleFavorite} />
-    </Row>
-    <Text style={typography.small}>
-      📍 {venue.address} • {formatDistance(distanceKm)} • 🕒 {venue.openingHours}
-    </Text>
-    <Text style={typography.body}>{venue.description}</Text>
-    <Text style={typography.tiny}>🍺 {venue.popularDrinks.join(' • ')}</Text>
-    <Button label={tr('Відкрити в Google Maps')} icon="external-link" small variant="secondary" onPress={() => Linking.openURL(venue.googleMapsUrl)} />
-  </>
-);
 };
 
 const styles = StyleSheet.create({

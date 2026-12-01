@@ -10,7 +10,7 @@ const CYRILLIC = /[А-Яа-яІіЇїЄєҐґ]/;
 
 // Files that intentionally keep Ukrainian text: translation tables themselves, and content that is
 // Ukrainian by nature (toast texts, venue descriptions, Kyiv place names).
-const CONTENT_FILES = new Set(['data/toastsData.ts', 'data/venuesData.ts', 'services/geoService.ts', 'services/i18nService.ts']);
+const CONTENT_FILES = new Set(['data/toastsData.ts', 'services/geoService.ts', 'services/i18nService.ts']);
 const SKIP_DIRS = new Set(['i18n', 'typings']);
 
 function sourceFiles(dir: string, out: string[] = []): string[] {

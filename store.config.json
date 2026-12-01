@@ -42,7 +42,7 @@
       "uk": {
         "title": "Будьмо! Компанія на вечір",
         "subtitle": "Бари, зустрічі, знайомства",
-        "description": "«Будьмо!» допомагає знайти компанію для вечора в барі чи кав'ярні поруч.\n\n• Мапа та радар: заклади та люди поблизу, які шукають компанію\n• Столики: приєднуйтесь до відкритого столика або запросіть інших\n• Зустрічі: плануйте групові зустрічі в обраному закладі\n• Чати: особисті та групові, повідомлення зберігаються зашифрованими\n• Тости й бали: підіймайте келихи, отримуйте нагороди за активність\n• Безпека: скарги, блокування, SOS-довідка, підтвердження email\n\nЗастосунок призначений для користувачів від 21 року. Місцезнаходження використовується лише під час роботи застосунку.",
+        "description": "«Будьмо!» допомагає знайти компанію для вечора в барі чи кав'ярні поруч.\n\n• Мапа та радар: люди й відкриті столики поблизу\n• Столики: приєднуйтесь до відкритого столика або запросіть інших\n• Зустрічі: плануйте групові зустрічі в обраному закладі\n• Чати: особисті та групові, повідомлення зберігаються зашифрованими\n• Тости й бали: підіймайте келихи, отримуйте нагороди за активність\n• Безпека: скарги, блокування, SOS-довідка, підтвердження email\n\nЗастосунок призначений для користувачів від 21 року. Місцезнаходження використовується лише під час роботи застосунку.",
         "keywords": [
           "бар",
           "компанія",
@@ -60,7 +60,7 @@
       "en-US": {
         "title": "Budmo! Company for the evening",
         "subtitle": "Bars, meetups, new friends",
-        "description": "Budmo! helps you find company for an evening at a bar or café nearby.\n\n• Map and radar: venues and people nearby who are looking for company\n• Tables: join an open table or invite others\n• Meetups: plan group meetups at a venue of your choice\n• Chats: private and group, messages are stored encrypted\n• Toasts and points: raise a glass, earn rewards for being active\n• Safety: reports, blocking, an SOS help screen, email verification\n\nFor users aged 21 and over. Location is used only while the app is open.",
+        "description": "Budmo! helps you find company for an evening at a bar or café nearby.\n\n• Map and radar: people and open tables nearby\n• Tables: join an open table or invite others\n• Meetups: plan group meetups at a venue of your choice\n• Chats: private and group, messages are stored encrypted\n• Toasts and points: raise a glass, earn rewards for being active\n• Safety: reports, blocking, an SOS help screen, email verification\n\nFor users aged 21 and over. Location is used only while the app is open.",
         "keywords": [
           "bar",
           "company",

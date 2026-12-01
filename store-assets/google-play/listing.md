@@ -13,7 +13,7 @@
 ```
 «Будьмо!» допомагає знайти компанію для вечора в барі чи кав'ярні поруч.
 
-• Мапа та радар: заклади та люди поблизу, які шукають компанію
+• Мапа та радар: люди й відкриті столики поблизу
 • Столики: приєднуйтесь до відкритого столика або запросіть інших
 • Зустрічі: плануйте групові зустрічі в обраному закладі
 • Чати: особисті та групові, повідомлення зберігаються зашифрованими
@@ -34,7 +34,7 @@
 ```
 Budmo! helps you find company for an evening at a bar or café nearby.
 
-• Map and radar: venues and people nearby who are looking for company
+• Map and radar: people and open tables nearby
 • Tables: join an open table or invite others
 • Meetups: plan group meetups at a venue of your choice
 • Chats: private and group, messages are stored encrypted

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar, Badge, Button, Card, Icon, IconButton, Row, Sheet } from './ui';
 import { colors, radius, spacing, typography } from '../theme';
 import { BuddyProfile } from '../types';
-import { DRINK_METADATA, MOOD_METADATA, PAYMENT_METADATA } from '../data/mockData';
+import { DRINK_METADATA, MOOD_METADATA, PAYMENT_METADATA } from '../data/metadata';
 import { formatDistance, formatPlaceAndDistance } from '../services/geoService';
 import { useTr } from '../hooks/useT';
 import { knownPresence } from '../logic/nearby';
