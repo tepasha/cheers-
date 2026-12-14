@@ -10,7 +10,11 @@
 - Кроки 2 і 3 нижче виконані.
 - 2026-12-01: застосунок створено в Play Console (ID 4974858834681824914), сторінка магазину з beta-іконкою заповнена, усі декларації «Контент додатків» подані, перша збірка 1.0.0 (versionCode 4) опублікована у **внутрішньому тестуванні**. Посилання для тестувальників: https://play.google.com/apps/internaltest/4701583319445506050
 - SHA-1/SHA-256 ключа Play App Signing додані у Firebase (Android-застосунок `cheers.app`) і в обмеження ключа Google Maps.
-- Лишилося: закрите тестування (12 тестувальників × 14 днів), потім заявка на production.
+- 2026-12-03: закрите тестування «Closed testing - Alpha» налаштовано: тестувальники — Google-група спільноти «12 Testers for Google Play» `google-play-dev-test@googlegroups.com`, 176 країн + решта світу (без Росії), випуск 1.0.0 beta (4). 16 змін надіслано на перевірку Google.
+  - Посилання для тестувальників: https://play.google.com/apps/testing/cheers.app (веб) і https://play.google.com/store/apps/details?id=cheers.app (Android, після приєднання).
+  - 2026-12-03: проєкт «Будьмо! (Cheers!)» зареєстровано в боті @Android12TestersBot (режим Barter, 12 тестувальників, коментар для тестувальників, іконка — https://gen-lang-client-0429616726.web.app/icon-512.png). Mass invite — після схвалення Google.
+  - Умова спільноти: щодня відкривати чужі застосунки через бота (My Tests).
+- Лишилося: 12 активних тестувальників протягом 14 днів поспіль, потім заявка на production (Dashboard → Apply for production).
 
 ## 1. Що вже готово в репозиторії
 

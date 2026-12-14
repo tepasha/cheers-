@@ -1,7 +1,7 @@
 {
   "configVersion": 0,
   "apple": {
-    "copyright": "2026 REPLACE_ME (правовласник)",
+    "copyright": "2026 Pavlo Terekhov",
     "categories": [
       "SOCIAL_NETWORKING",
       "LIFESTYLE"
@@ -29,13 +29,12 @@
       "koreaAgeRatingOverride": "NONE"
     },
     "review": {
-      "firstName": "REPLACE_ME",
-      "lastName": "REPLACE_ME",
-      "email": "REPLACE_ME@example.com",
-      "phone": "REPLACE_ME",
+      "firstName": "Pavlo",
+      "lastName": "Terekhov",
+      "email": "tepasha.90@gmail.com",
+      "phone": "+380634872447",
       "demoRequired": true,
-      "demoUsername": "REPLACE_ME",
-      "demoPassword": "REPLACE_ME",
+      "demoUsername": "play.review@cheers-app.test",
       "notes": "The demo account must have verified email and server-completed onboarding (21+, terms accepted). Age is self-reported and validated on the server. Email/password, Google and iOS Apple sign-in are available. Nearby visibility is off by default and requires GPS plus explicit opt-in; shared coordinates are rounded to an approximate area. Reporting and blocking are available from profiles and chats. Messages are encrypted in storage, without an E2EE claim. Account deletion in Profile requires recent password, Google or Apple authentication. SOS provides help options and does not automatically contact emergency services."
     },
     "info": {
@@ -54,8 +53,8 @@
           "чат"
         ],
         "releaseNotes": "Перший випуск.",
-        "supportUrl": "REPLACE_ME",
-        "privacyPolicyUrl": "REPLACE_ME"
+        "supportUrl": "https://t.me/cheers_support_bot",
+        "privacyPolicyUrl": "https://gen-lang-client-0429616726.web.app/privacy"
       },
       "en-US": {
         "title": "Budmo! Company for the evening",
@@ -72,8 +71,8 @@
           "social"
         ],
         "releaseNotes": "First release.",
-        "supportUrl": "REPLACE_ME",
-        "privacyPolicyUrl": "REPLACE_ME"
+        "supportUrl": "https://t.me/cheers_support_bot",
+        "privacyPolicyUrl": "https://gen-lang-client-0429616726.web.app/privacy"
       }
     }
   }

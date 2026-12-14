@@ -38,6 +38,8 @@ page("terms", "Будьмо! — Умови / Terms of Use",
 page("delete-account", "Будьмо! — Видалення акаунта / Delete account", md("account-deletion.md"))
 page("child-safety", "Будьмо! — Стандарти безпеки дітей / Child safety standards", md("child-safety.md"))
 page("index", "Будьмо!", "<h1>Будьмо! / Cheers!</h1><p>Знайди компанію на вечір. Find company for the evening.</p>")
+import shutil
+shutil.copy(ROOT / "store-assets/google-play/icon-512-beta.png", OUT / "icon-512.png")
 # AdMob seller verification: the Play listing's website must be this domain
 (OUT / "app-ads.txt").write_text("google.com, pub-4499806129725037, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
 print("built", sorted(p.name for p in OUT.iterdir()))
