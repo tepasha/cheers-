@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { 
   calculateDistanceKm, 
   calculateBearing, 
-  formatDistance, 
+  formatDistance, formatPlaceAndDistance,
   simulateWalkingStep, 
   PRESET_LOCATIONS, 
   INITIAL_USER_LOCATION 
@@ -31,6 +31,9 @@ describe('geoService', () => {
   it('should format distances properly in Ukrainian (meters vs kilometers)', () => {
     expect(formatDistance(0.25)).toBe('250 м');
     expect(formatDistance(0.08)).toBe('80 м');
+    expect(formatPlaceAndDistance('Поділ', 0.66)).toBe('Поділ • 660 м');
+    expect(formatPlaceAndDistance('', 0.66)).toBe('660 м');
+    expect(formatPlaceAndDistance(undefined, 1.25)).toBe('1.3 км');
     expect(formatDistance(1.5)).toBe('1.5 км');
     expect(formatDistance(12.3)).toBe('12.3 км');
   });
@@ -65,8 +68,9 @@ describe('geoService', () => {
     });
   });
 
-  it('should have initial user location set to Podil', () => {
-    expect(INITIAL_USER_LOCATION.locationName).toContain('Поділ');
+  it('starts in Lima, Peru until the real position is known', () => {
+    expect(INITIAL_USER_LOCATION.locationName).toBe('Ліма, Перу');
+    expect(INITIAL_USER_LOCATION).toMatchObject({ lat: -12.0464, lng: -77.0428, isSimulated: true });
     expect(INITIAL_USER_LOCATION.status).toBe('active');
   });
 

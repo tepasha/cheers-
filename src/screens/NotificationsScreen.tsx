@@ -10,6 +10,7 @@ import { navigateFromNotification } from '../navigation/ref';
 import { PushNotificationType } from '../types';
 import type { RootScreenProps } from '../navigation/types';
 import { useTr } from '../hooks/useT';
+import { AdBanner } from '../components/AdBanner';
 
 const TYPE_EMOJI: Record<PushNotificationType, string> = {
   table_seat: '🍻',
@@ -66,6 +67,7 @@ export const NotificationsScreen = ({ navigation }: RootScreenProps<'Notificatio
           </Pressable>
         )}
       />
+      <AdBanner visible />
     </SafeAreaView>
   );
 };

@@ -14,7 +14,6 @@ import { makeSelectChat, selectBuddies } from '../store/selectors';
 import { chatOpened } from '../store/slices/uiSlice';
 import { addGroupParticipants, deleteChat, respondToProposal, sendMessage } from '../store/thunks/social';
 import { blockUser } from '../store/thunks/safety';
-import { GOOGLE_MAPS_VENUES } from '../data/venuesData';
 import { MAX_GROUP_MEMBERS } from '../logic/chats';
 import { cryptoService } from '../services/cryptoService';
 import { Message } from '../types';
@@ -25,6 +24,8 @@ import { ph } from '../services/i18nService';
 import { DateTimeField } from '../components/DateTimeField';
 import { addDays, formatDateInput, toIsoDateTime } from '../logic/dateInput';
 import { useCurrentTime } from '../hooks/useCurrentTime';
+import { knownPresence } from '../logic/nearby';
+import { AdBanner } from '../components/AdBanner';
 
 const QUICK_TIMES = [
   { label: ph('Сьогодні о 19:00'), days: 0, time: '19:00' },
@@ -77,9 +78,9 @@ export const ChatRoomScreen = ({ navigation, route }: RootScreenProps<'ChatRoom'
   const title = chat.isGroup ? `${chat.groupAvatar ?? '👥'} ${chat.groupName}` : chat.buddy.name;
   const subtitle = chat.isGroup
     ? `${tr('Учасників: {count}', { count: (chat.participants?.length ?? 0) + 1 })}${chat.groupTopic ? ` • ${chat.groupTopic}` : ''}`
-    : chat.buddy.online
+    : knownPresence(chat.buddy)
       ? tr('онлайн')
-      : tr('офлайн');
+      : undefined; // presence is not shared, so say nothing rather than a wrong "offline"
 
   const send = () => {
     const text = draft.trim();
@@ -101,21 +102,26 @@ export const ChatRoomScreen = ({ navigation, route }: RootScreenProps<'ChatRoom'
           onPress={() => chat.isGroup && setSheet('group')}
           style={styles.headerTitle}
         >
-          <Avatar uri={chat.isGroup ? undefined : chat.buddy.avatar} name={chat.isGroup ? chat.groupName : chat.buddy.name} size={38} online={chat.isGroup ? undefined : chat.buddy.online} />
+          <Avatar uri={chat.isGroup ? undefined : chat.buddy.avatar} name={chat.isGroup ? chat.groupName : chat.buddy.name} size={38} online={chat.isGroup ? undefined : knownPresence(chat.buddy)} />
           <View style={{ flex: 1 }}>
             <Text style={typography.heading} numberOfLines={1}>
               {title}
             </Text>
-            <Text style={typography.tiny} numberOfLines={1}>
-              {subtitle}
-            </Text>
+            {subtitle ? (
+              <Text style={typography.tiny} numberOfLines={1}>
+                {subtitle}
+              </Text>
+            ) : null}
           </View>
         </Pressable>
         <IconButton icon="shield" label={tr('Шифрування')} onPress={() => setSheet('security')} />
         <IconButton icon="alert-triangle" label="SOS" color={colors.red} onPress={() => setShowSos(true)} />
         <IconButton icon="more-vertical" label={tr('Меню')} onPress={() => setSheet('menu')} />
       </View>
+      {/* Under the header, not by the message field: a banner next to "send" would draw accidental taps (AdMob policy) */}
+      <AdBanner visible placement="top" />
 
+      {/* "padding" on Android too: with edge-to-edge (Expo SDK 54+) the window no longer resizes for the keyboard */}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <FlatList
           inverted
@@ -361,7 +367,6 @@ const ProposalSheet = ({
   const [address, setAddress] = useState('');
   const [date, setDate] = useState(() => formatDateInput(new Date()));
   const [time, setTime] = useState('20:30');
-  const kyiv = useMemo(() => GOOGLE_MAPS_VENUES.filter((v) => v.cityId === 'kyiv').slice(0, 12), []);
   const now = useCurrentTime();
   const today = new Date(now);
   const iso = toIsoDateTime(date, time);
@@ -378,20 +383,6 @@ const ProposalSheet = ({
       title={tr('Запропонувати місце')}
       footer={<Button label={tr('Надіслати пропозицію')} icon="send" disabled={!bar.trim() || !future} onPress={send} />}
     >
-      <Text style={typography.label}>{tr('ПОПУЛЯРНІ ЗАКЛАДИ')}</Text>
-      <Row style={{ flexWrap: 'wrap', marginVertical: spacing.sm }}>
-        {kyiv.map((v) => (
-          <Chip
-            key={v.id}
-            label={v.name}
-            selected={bar === v.name}
-            onPress={() => {
-              setBar(v.name);
-              setAddress(`${v.district}, ${v.address}`);
-            }}
-          />
-        ))}
-      </Row>
       <Field label={tr('ЗАКЛАД')} value={bar} onChangeText={setBar} placeholder={tr('Назва бару')} />
       <Field label={tr('АДРЕСА')} value={address} onChangeText={setAddress} placeholder={tr('Вулиця, район')} />
       <Text style={typography.label}>{tr('КОЛИ')}</Text>

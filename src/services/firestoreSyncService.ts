@@ -114,6 +114,9 @@ async function readProposal(cipher: string, chatId: string): Promise<Message['pr
   }
 }
 
+/** Just over the server's 10 s per-user discovery interval (functions: rateLimit 'discovery') */
+const DISCOVERY_RETRY_MS = 11_000;
+
 export const firestoreSyncService = {
   // Save/Update the PUBLIC profile. Only supplied fields are written (merge), so a location update never
   // overwrites a tagline set elsewhere. Email and birth date never go here (see savePrivateProfile).
@@ -127,7 +130,10 @@ export const firestoreSyncService = {
       if (typeof fields.lat === 'number') fields.lat = coarse(fields.lat);
       if (typeof fields.lng === 'number') fields.lng = coarse(fields.lng);
       if (typeof fields.lat === 'number' && typeof fields.lng === 'number') fields.geohash = publicGeohash(fields.lat, fields.lng);
-      await setDoc(doc(db, 'users', profile.id), { ...fields, updatedAt: new Date().toISOString() }, { merge: true });
+      // Saving the profile is also a visit: the first save of a new account is what makes it appear online,
+      // because touchPresence cannot create the document (the rules require a name)
+      const now = new Date().toISOString();
+      await setDoc(doc(db, 'users', profile.id), { ...fields, updatedAt: now, lastSeenAt: now }, { merge: true });
     } catch (error) {
       throw error;
     }
@@ -849,16 +855,23 @@ export const firestoreSyncService = {
             preferredDrinks: asStringList(data.preferredDrinks, 8).filter((x): x is DrinkType => (DRINK_TYPES as readonly string[]).includes(x)),
             paymentRule: oneOf(data.paymentRule, PAYMENT_RULES, 'not_specified'),
             currentMood: oneOf(data.currentMood, MOOD_TYPES, 'not_specified'),
-            favoriteBars: asStringList(data.favoriteBars, 20), talkTopics: asStringList(data.talkTopics, 20), online: false,
+            favoriteBars: asStringList(data.favoriteBars, 20), talkTopics: asStringList(data.talkTopics, 20),
           };
         });
         callback(buddies);
-      } catch (error) { console.warn('[discovery] refresh failed:', error); }
+      } catch (error) {
+        // The server allows one lookup per 10 s. Moving to another district re-subscribes right away, which hits that
+        // limit; retry once it has passed instead of leaving the list empty until the next minute
+        if ((error as { code?: string } | null)?.code === 'functions/resource-exhausted') {
+          if (!cancelled && !retry) retry = setTimeout(() => { retry = null; void poll(); }, DISCOVERY_RETRY_MS);
+        } else console.warn('[discovery] refresh failed:', error);
+      }
       finally { inFlight = false; }
     };
+    let retry: ReturnType<typeof setTimeout> | null = null;
     void poll();
     const timer = setInterval(() => void poll(), 60_000);
-    return () => { cancelled = true; clearInterval(timer); };
+    return () => { cancelled = true; clearInterval(timer); if (retry) clearTimeout(retry); };
   },
 
   async saveReport(report: import('../types').UserReport): Promise<void> {
@@ -877,7 +890,11 @@ export const firestoreSyncService = {
   /** Tells other users this person has the app open (the online dot, and the "inactive" mark after a week away) */
   async touchPresence(userId: string): Promise<void> {
     try {
-      await setDoc(doc(db, 'users', userId), { id: userId, lastSeenAt: new Date().toISOString() }, { merge: true });
+      // Existing profiles only: a new account has none until useProfileSync publishes it (stamping lastSeenAt),
+      // and a nameless document written here would be rejected by the rules
+      const ref = doc(db, 'users', userId);
+      if (!(await getDoc(ref)).exists()) return;
+      await updateDoc(ref, { lastSeenAt: new Date().toISOString() });
     } catch (error) {
       console.warn('Could not update presence:', error);
     }

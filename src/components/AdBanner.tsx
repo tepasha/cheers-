@@ -16,21 +16,21 @@ export const useCanRequestAds = () => useSyncExternalStore(adsService.subscribe,
  * as impressions nobody saw, which is against its policy. Mounting it starts consent and the SDK. The web build
  * replaces this file with no-ops.
  */
-export const AdBanner = ({ visible }: { visible: boolean }) => {
+export const AdBanner = ({ visible, placement = 'bottom' }: { visible: boolean; placement?: 'top' | 'bottom' }) => {
   const canRequestAds = useCanRequestAds();
 
   useEffect(() => {
     void adsService.start();
   }, []);
 
-  return visible && canRequestAds ? <BannerStrip /> : null;
+  return visible && canRequestAds ? <BannerStrip placement={placement} /> : null;
 };
 
 /** Remounted on every return to a tab with a banner, so a stale border never frames an empty slot */
-const BannerStrip = () => {
+const BannerStrip = ({ placement }: { placement: 'top' | 'bottom' }) => {
   const [loaded, setLoaded] = useState(false);
   return (
-    <View style={[styles.strip, loaded && styles.stripLoaded]}>
+    <View style={[styles.strip, loaded && (placement === 'top' ? styles.stripLoadedTop : styles.stripLoaded)]}>
       <BannerAd unitId={adsService.bannerUnitId} size={BannerAdSize.BANNER} requestOptions={REQUEST} onAdLoaded={() => setLoaded(true)} onAdFailedToLoad={() => setLoaded(false)} />
     </View>
   );
@@ -51,6 +51,7 @@ export const InlineAd = () => {
 const styles = StyleSheet.create({
   strip: { alignItems: 'center', backgroundColor: colors.bg },
   stripLoaded: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  stripLoadedTop: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   card: { alignItems: 'center', gap: spacing.xs, padding: spacing.sm, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   label: { alignSelf: 'flex-start' },
 });

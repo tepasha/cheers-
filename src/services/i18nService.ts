@@ -1,7 +1,5 @@
 import { AppLanguage, LanguageMeta, GeoBlockInfo } from '../types';
 import { en } from '../i18n/phrases/en';
-import { pl } from '../i18n/phrases/pl';
-import { de } from '../i18n/phrases/de';
 import { isRussianCoordinate } from '../logic/territory';
 
 export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
@@ -18,20 +16,6 @@ export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
     nativeName: 'English',
     flag: '🇬🇧',
     regionHint: 'International',
-  },
-  {
-    code: 'pl',
-    name: 'Polish',
-    nativeName: 'Polski',
-    flag: '🇵🇱',
-    regionHint: 'Polska (PL)',
-  },
-  {
-    code: 'de',
-    name: 'German',
-    nativeName: 'Deutsch',
-    flag: '🇩🇪',
-    regionHint: 'Deutschland (DE)',
   },
 ];
 
@@ -70,148 +54,70 @@ export const RUSSIAN_TIMEZONES = [
  * Checks whether user coordinates or environment indicate the Russian Federation.
  * The application enforces a strict, permanent block on Russian territory.
  */
+/**
+ * The app does not work on the territory of the Russian Federation at all. Blocked when either signal points there:
+ *  - a real position (GPS) inside Russia's borders (offline polygon, see logic/territory);
+ *  - a Russian time zone on the device, whatever position is shown. Without GPS the map stands on a placeholder or a
+ *    district the person picked, which says nothing about where the phone is, so the time zone is always checked.
+ */
 export function checkRussianTerritoryRestriction(
-  coords?: { lat: number; lng: number } | null,
-  simulateBlock = false
+  coords?: { lat: number; lng: number; isSimulated?: boolean } | null,
+  timeZone: string = deviceTimeZone()
 ): GeoBlockInfo {
-  // Simulated block is toggled from the settings slice for testing
-  if (simulateBlock) {
+  const isRussianTz = RUSSIAN_TIMEZONES.some((tz) => tz.toLowerCase() === timeZone.toLowerCase());
+  if (isRussianTz) {
     return {
       isBlocked: true,
-      reason: 'СИМУЛЯЦІЯ: Тестове виявлення локації на території РФ (Тестовий режим)',
+      reason: `Виявлено заборонену географічну зону за таймзоною (${timeZone}). Використання застосунку в РФ суворо заборонено.`,
       detectedCountry: 'Російська Федерація (RU)',
-      detectedTimezone: 'Europe/Moscow',
-      isSimulated: true,
+      detectedTimezone: timeZone,
     };
   }
-
-  let userTz = '';
-  try {
-    userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  } catch {
-    // ignore
-  }
-
-  // 1. Timezone match
-  const isRussianTz = RUSSIAN_TIMEZONES.some(
-    (tz) => tz.toLowerCase() === userTz.toLowerCase()
-  );
-
-  if (!coords && isRussianTz) {
+  if (coords && !coords.isSimulated && isRussianCoordinate(coords.lat, coords.lng)) {
     return {
       isBlocked: true,
-      reason: `Виявлено заборонену географічну зону за таймзоною (${userTz}). Використання застосунку в РФ суворо заборонено.`,
+      reason: `Геолокація вказує на координати (${coords.lat.toFixed(2)}, ${coords.lng.toFixed(2)}) на території РФ. Доступ заблоковано на рівні протоколу безпеки.`,
       detectedCountry: 'Російська Федерація (RU)',
-      detectedTimezone: userTz,
-      isSimulated: false,
+      detectedTimezone: timeZone || '—',
     };
   }
-
-  // Offline country geometry; timezone is a fallback only when no position exists.
-  if (coords) {
-    const { lat, lng } = coords;
-    if (isRussianCoordinate(lat, lng)) {
-      return {
-        isBlocked: true,
-        reason: `Геолокація вказує на координати (${lat.toFixed(2)}, ${lng.toFixed(2)}) на території РФ. Доступ заблоковано на рівні протоколу безпеки.`,
-        detectedCountry: 'Російська Федерація (RU)',
-        detectedTimezone: userTz || 'Europe/Moscow',
-        isSimulated: false,
-      };
-    }
-  }
-
-  return {
-    isBlocked: false,
-    reason: '',
-  };
+  return { isBlocked: false, reason: '' };
 }
+
+function deviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+}
+
+/** Rough box around Ukraine; points inside it that belong to Russia are excluded by the boundary check */
+const isInUkraine = (lat: number, lng: number) =>
+  lat >= 44.3 && lat <= 52.4 && lng >= 22.1 && lng <= 40.3 && !isRussianCoordinate(lat, lng);
 
 /**
- * Detects the best matching language based on user's geographic location & browser settings.
- * Russian language is intentionally NOT supported and will be filtered out.
+ * The UI language: what the user picked in the profile, otherwise Ukrainian inside Ukraine and English everywhere
+ * else, including when the position is unknown. Russian is intentionally not supported.
  */
-export function getDeviceLocales(): string[] {
-  try {
-    const locale = Intl.DateTimeFormat().resolvedOptions().locale;
-    return locale ? [locale] : [];
-  } catch {
-    return [];
-  }
-}
-
 export function detectLanguageFromGeo(
   coords?: { lat: number; lng: number } | null,
-  options: { storedLang?: AppLanguage | null; deviceLocales?: string[] } = {}
+  options: { storedLang?: AppLanguage | null } = {}
 ): {
   lang: AppLanguage;
-  source: 'stored' | 'geo' | 'browser' | 'default';
+  source: 'stored' | 'geo' | 'default';
   locationHint: string;
 } {
-  // 1. Check if user already manually selected a language
   const stored = options.storedLang;
-  if (stored && ['uk', 'en', 'pl', 'de'].includes(stored)) {
-    return {
-      lang: stored,
-      source: 'stored',
-      locationHint: ph('Збережено користувачем'),
-    };
+  if (stored && SUPPORTED_LANGUAGES.some((l) => l.code === stored)) {
+    return { lang: stored, source: 'stored', locationHint: ph('Збережено користувачем') };
   }
-
-  let userTz = '';
-  try {
-    userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  } catch {
-    // ignore
+  if (!coords || !Number.isFinite(coords.lat) || !Number.isFinite(coords.lng)) {
+    return { lang: 'en', source: 'default', locationHint: ph('Геопозицію не визначено') };
   }
-
-  // 2. Check coordinates if available
-  if (coords) {
-    const { lat, lng } = coords;
-    // Ukraine approximate bounds
-    if (lat >= 44.0 && lat <= 52.5 && lng >= 22.0 && lng <= 40.5) {
-      return { lang: 'uk', source: 'geo', locationHint: ph('Україна (Київ / Гео-координати)') };
-    }
-    // Poland approximate bounds
-    if (lat >= 49.0 && lat <= 55.0 && lng >= 14.0 && lng <= 24.2) {
-      return { lang: 'pl', source: 'geo', locationHint: ph('Польща (Гео-координати)') };
-    }
-    // Germany approximate bounds
-    if (lat >= 47.2 && lat <= 55.1 && lng >= 5.8 && lng <= 15.1) {
-      return { lang: 'de', source: 'geo', locationHint: ph('Німеччина (Гео-координати)') };
-    }
-  }
-
-  // 3. Check timezone
-  if (
-    userTz.includes('Kyiv') ||
-    userTz.includes('Kiev') ||
-    userTz.includes('Uzhgorod') ||
-    userTz.includes('Zaporozhye')
-  ) {
-    return { lang: 'uk', source: 'geo', locationHint: ph('Україна (Таймзона Київ)') };
-  }
-
-  if (userTz.includes('Warsaw')) {
-    return { lang: 'pl', source: 'geo', locationHint: ph('Польща (Таймзона Варшава)') };
-  }
-
-  if (userTz.includes('Berlin') || userTz.includes('Vienna') || userTz.includes('Zurich')) {
-    return { lang: 'de', source: 'geo', locationHint: ph('Німеччина / DACH (Таймзона Берлін)') };
-  }
-
-  // 4. Check device language preferences
-  for (const raw of options.deviceLocales ?? getDeviceLocales()) {
-    const code = raw.toLowerCase().slice(0, 2);
-    if (code === 'uk') return { lang: 'uk', source: 'browser', locationHint: ph('Мова пристрою (Українська)') };
-    if (code === 'pl') return { lang: 'pl', source: 'browser', locationHint: ph('Мова пристрою (Polski)') };
-    if (code === 'de') return { lang: 'de', source: 'browser', locationHint: ph('Мова пристрою (Deutsch)') };
-    if (code === 'en') return { lang: 'en', source: 'browser', locationHint: ph('Мова пристрою (English)') };
-    // Note: 'ru' is explicitly ignored and blocked from setting language to Russian
-  }
-
-  // Default domestic fallback
-  return { lang: 'uk', source: 'default', locationHint: ph('За замовчуванням (Україна)') };
+  return isInUkraine(coords.lat, coords.lng)
+    ? { lang: 'uk', source: 'geo', locationHint: ph('Україна (Гео-координати)') }
+    : { lang: 'en', source: 'geo', locationHint: ph('Поза Україною (Гео-координати)') };
 }
 
 // Translations dictionary
@@ -334,124 +240,6 @@ export const TRANSLATIONS: Record<AppLanguage, Record<string, string>> = {
     firestore_offline_retrying: 'Checking...',
     firestore_reconnected: 'Reconnected!',
   },
-  pl: {
-    tab_discover: 'Odkrywaj',
-    tab_map: 'Mapa',
-    tab_radar: 'Radar',
-    tab_hangouts: 'Spotkania',
-    tab_friends: 'Znajomi',
-    tab_chats: 'Czaty',
-    tab_profile: 'Profil',
-    profile_title: 'Mój Profil',
-    profile_saved: 'Zapisano!',
-    save_changes: 'Zapisz zmiany',
-    language_title: 'Język aplikacji',
-    language_auto_geo: 'Wykryto automatycznie z geolokalizacji',
-    language_manual: 'Wybrano ręcznie',
-    language_ru_ban_notice: 'Język rosyjski jest całkowicie wykluczony. Dostęp z terytorium Federacji Rosyjskiej jest całkowicie zablokowany.',
-    test_ru_block_btn: 'Przetestuj blokadę RU',
-    disable_ru_test_btn: 'Wyłącz test blokady RU',
-    status_tagline: 'Mój status / Hasło w profilu',
-    drink_pref: 'Co piję najczęściej:',
-    payment_etiquette: 'Etykieta płacenia rachunku:',
-    favorite_bars: 'Ulubione lokale (oddzielone przecinkami):',
-    google_connected: 'Zalogowano przez Google',
-    google_not_connected: 'Brak logowania Google',
-    change_google_account: 'Zmień konto Google',
-    login_form: 'Formularz logowania',
-    logout: 'Wyloguj',
-    rn_code: 'Kod RN',
-    login_with_google: 'Zaloguj się z Google',
-    ru_blocked_title: 'DOSTĘP ZABLOKOWANY',
-    ru_blocked_subtitle: 'Ta aplikacja jest całkowicie zabroniona i zablokowana na terytorium Federacji Rosyjskiej',
-    slava_ukraini: 'Chwała Ukrainie! Bohaterom Chwała! 🇺🇦',
-    battery_saver_title: 'Tryb oszczędzania baterii',
-    battery_saver_desc: 'Zmniejsza częstotliwość odpytywania GPS oraz synchronizacji w czasie rzeczywistym, oszczędzając baterię',
-    battery_saver_active: 'Aktywny',
-    battery_saver_disabled: 'Wyłączony',
-    analytics_title: 'Google Analytics 4 (GA4)',
-    analytics_desc: 'Wyświetlenia ekranów, interakcje z lokalami i zdarzenia są monitorowane przez GA4 i Firebase',
-    analytics_events_tracked: 'Zarejestrowane zdarzenia',
-    analytics_live_stream: 'Dziennik zdarzeń Live',
-    analytics_test_btn: 'Testowe zdarzenie GA4',
-    analytics_status_active: 'Połączono',
-    hangout_chart_title: 'Aktywność wyjść (Ostatnie 30 dni)',
-    hangout_chart_subtitle: 'Trendy spotkań, wizyt w barach i zdobytego XP',
-    hangout_chart_stat_total: 'Wszystkich wyjść',
-    hangout_chart_stat_active: 'Dni aktywne',
-    hangout_chart_stat_streak: 'Aktualna seria',
-    hangout_chart_stat_peak: 'Dzień szczytowy',
-    hangout_chart_hangouts_label: 'Spotkania',
-    hangout_chart_xp_label: 'Punkty XP',
-    hangout_chart_range_30d: '30 dni',
-    hangout_chart_range_14d: '14 dni',
-    hangout_chart_range_7d: '7 dni',
-    hangout_chart_empty: 'Brak wyjść w wybranym okresie',
-    firestore_offline_title: 'Tryb offline',
-    firestore_offline_desc: 'Utracono połączenie • Zmiany zapisywane lokalnie',
-    firestore_offline_retry: 'Ponów',
-    firestore_offline_retrying: 'Sprawdzanie...',
-    firestore_reconnected: 'Połączono ponownie!',
-  },
-  de: {
-    tab_discover: 'Entdecken',
-    tab_map: 'Karte',
-    tab_radar: 'Radar',
-    tab_hangouts: 'Treffen',
-    tab_friends: 'Freunde',
-    tab_chats: 'Chats',
-    tab_profile: 'Profil',
-    profile_title: 'Mein Profil',
-    profile_saved: 'Gespeichert!',
-    save_changes: 'Änderungen speichern',
-    language_title: 'App-Sprache',
-    language_auto_geo: 'Automatisch per Geo-Standort ermittelt',
-    language_manual: 'Manuell ausgewählt',
-    language_ru_ban_notice: 'Die russische Sprache ist streng ausgeschlossen. Der Zugriff aus der Russischen Föderation ist vollständig gesperrt.',
-    test_ru_block_btn: 'RU-Geosperre testen',
-    disable_ru_test_btn: 'RU-Sperrtest beenden',
-    status_tagline: 'Mein Status / Slogan',
-    drink_pref: 'Was ich am liebsten trinke:',
-    payment_etiquette: 'Zahlungsetikette:',
-    favorite_bars: 'Lieblingsbars (durch Kommas getrennt):',
-    google_connected: 'Mit Google angemeldet',
-    google_not_connected: 'Google-Login nicht erfolgt',
-    change_google_account: 'Google-Konto wechseln',
-    login_form: 'Anmeldeformular',
-    logout: 'Abmelden',
-    rn_code: 'RN Code',
-    login_with_google: 'Mit Google anmelden',
-    ru_blocked_title: 'ZUGRIFF GESPERRT',
-    ru_blocked_subtitle: 'Diese Anwendung ist auf dem Territorium der Russischen Föderation vollständig untersagt und gesperrt',
-    slava_ukraini: 'Ruhm der Ukraine! Den Helden Ruhm! 🇺🇦',
-    battery_saver_title: 'Batteriesparmodus',
-    battery_saver_desc: 'Reduziert die Häufigkeit der Standortabfrage und Echtzeit-Updates zur Verlängerung der Akkulaufzeit',
-    battery_saver_active: 'Aktiv',
-    battery_saver_disabled: 'Aus',
-    analytics_title: 'Google Analytics 4 (GA4)',
-    analytics_desc: 'Bildschirmaufrufe, Bar-Entdeckungen und Benutzerinteraktionen werden über GA4 & Firebase getrackt',
-    analytics_events_tracked: 'Erfasste Ereignisse',
-    analytics_live_stream: 'Live-Ereignisprotokoll',
-    analytics_test_btn: 'GA4 Test-Event',
-    analytics_status_active: 'Verbunden',
-    hangout_chart_title: 'Treffen-Aktivität (Letzte 30 Tage)',
-    hangout_chart_subtitle: 'Trends von Treffen, Bar-Check-ins und gesammelter XP',
-    hangout_chart_stat_total: 'Treffen gesamt',
-    hangout_chart_stat_active: 'Aktive Tage',
-    hangout_chart_stat_streak: 'Aktuelle Serie',
-    hangout_chart_stat_peak: 'Spitzentag',
-    hangout_chart_hangouts_label: 'Treffen',
-    hangout_chart_xp_label: 'XP Punkte',
-    hangout_chart_range_30d: '30 Tage',
-    hangout_chart_range_14d: '14 Tage',
-    hangout_chart_range_7d: '7 Tage',
-    hangout_chart_empty: 'Noch keine Treffen in diesem Zeitraum erfasst',
-    firestore_offline_title: 'Offline-Modus',
-    firestore_offline_desc: 'Verbindung verloren • Daten lokal gespeichert',
-    firestore_offline_retry: 'Wiederholen',
-    firestore_offline_retrying: 'Prüfung...',
-    firestore_reconnected: 'Wieder verbunden!',
-  },
 };
 
 /**
@@ -472,10 +260,10 @@ export function t(key: string, lang?: string | AppLanguage): string {
 
 // ─── Phrase translation ─────────────────────────────────────────────────────
 // Screens and thunks write the Ukrainian text in code and wrap it: tr('Скарга на {name}', lang, { name }).
-// The Ukrainian text doubles as the lookup key; a unit test guarantees every key exists in en/pl/de and
+// The Ukrainian text doubles as the lookup key; a unit test guarantees every key exists in en and
 // that no Ukrainian UI literal is left outside tr()/ph().
 
-const PHRASES: Record<Exclude<AppLanguage, 'uk'>, Record<string, string>> = { en, pl, de };
+const PHRASES: Record<Exclude<AppLanguage, 'uk'>, Record<string, string>> = { en };
 
 export type TrParams = Record<string, string | number>;
 
@@ -498,4 +286,4 @@ export function tr(text: string, lang: AppLanguage | string | undefined, params?
 export const ph = (text: string): string => text;
 
 /** BCP 47 locale for date/number formatting in the given UI language */
-export const LOCALE_BY_LANG: Record<AppLanguage, string> = { uk: 'uk-UA', en: 'en-GB', pl: 'pl-PL', de: 'de-DE' };
+export const LOCALE_BY_LANG: Record<AppLanguage, string> = { uk: 'uk-UA', en: 'en-GB' };

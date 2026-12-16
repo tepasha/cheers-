@@ -52,6 +52,7 @@ export const Button = ({
   onPress,
   variant = 'primary',
   icon,
+  leading,
   disabled,
   loading,
   small,
@@ -61,6 +62,8 @@ export const Button = ({
   onPress: () => void;
   variant?: ButtonVariant;
   icon?: IconName;
+  /** A custom element before the label (a brand logo) instead of a Feather icon */
+  leading?: React.ReactNode;
   disabled?: boolean;
   loading?: boolean;
   small?: boolean;
@@ -90,7 +93,7 @@ export const Button = ({
         <ActivityIndicator size="small" color={palette.fg} />
       ) : (
         <>
-          {icon && <Icon name={icon} size={small ? 14 : 16} color={palette.fg} />}
+          {leading ?? (icon && <Icon name={icon} size={small ? 14 : 16} color={palette.fg} />)}
           <Text style={[styles.buttonLabel, small && { fontSize: 12 }, { color: palette.fg }]}>{label}</Text>
         </>
       )}

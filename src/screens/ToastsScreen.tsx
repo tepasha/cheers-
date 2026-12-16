@@ -10,6 +10,7 @@ import { sendMessage } from '../store/thunks/social';
 import { recordCheckIn } from '../store/thunks/gamification';
 import type { RootScreenProps } from '../navigation/types';
 import { useTr } from '../hooks/useT';
+import { AdBanner } from '../components/AdBanner';
 
 /** Toast library. Opened from a chat it sends the picked toast as a "cheers" message. */
 export const ToastsScreen = ({ navigation, route }: RootScreenProps<'Toasts'>) => {
@@ -71,6 +72,7 @@ export const ToastsScreen = ({ navigation, route }: RootScreenProps<'Toasts'>) =
           </Card>
         )}
       />
+      <AdBanner visible />
     </SafeAreaView>
   );
 };

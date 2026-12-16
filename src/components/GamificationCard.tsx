@@ -44,7 +44,7 @@ export const GamificationCard = () => {
         type: 'system',
         title: `🎉 +${result.earnedXp} XP!`,
         body: tr('Успішний чекін у «{bar}»', { bar: bar.trim() }),
-        subtitle: result.didLevelUp ? tr('Новий рівень: {title} {badgeEmoji}', { title: result.newLevel.title, badgeEmoji: result.newLevel.badgeEmoji }) : result.unlockedAchievements.map((a) => `${a.icon} ${a.title}`).join(', ') || undefined,
+        subtitle: result.didLevelUp ? tr('Новий рівень: {title} {badgeEmoji}', { title: tr(result.newLevel.title), badgeEmoji: result.newLevel.badgeEmoji }) : result.unlockedAchievements.map((a) => `${a.icon} ${tr(a.title)}`).join(', ') || undefined,
       })
     );
     setBar('');

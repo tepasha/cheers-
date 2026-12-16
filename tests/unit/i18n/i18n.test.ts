@@ -3,8 +3,6 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import ts from 'typescript';
 import { en } from '@/i18n/phrases/en';
-import { pl } from '@/i18n/phrases/pl';
-import { de } from '@/i18n/phrases/de';
 import { ph, tr } from '@/services/i18nService';
 
 const SRC = join(process.cwd(), 'src');
@@ -12,7 +10,7 @@ const CYRILLIC = /[А-Яа-яІіЇїЄєҐґ]/;
 
 // Files that intentionally keep Ukrainian text: translation tables themselves, and content that is
 // Ukrainian by nature (toast texts, venue descriptions, Kyiv place names).
-const CONTENT_FILES = new Set(['data/toastsData.ts', 'data/venuesData.ts', 'services/geoService.ts', 'services/i18nService.ts']);
+const CONTENT_FILES = new Set(['data/toastsData.ts', 'services/geoService.ts', 'services/i18nService.ts']);
 const SKIP_DIRS = new Set(['i18n', 'typings']);
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -94,7 +92,7 @@ describe('localization completeness', () => {
     expect(violations).toEqual([]);
   });
 
-  for (const [name, dict] of [['en', en], ['pl', pl], ['de', de]] as const) {
+  for (const [name, dict] of [['en', en]] as const) {
     describe(name, () => {
       it('translates every phrase used in the code', () => {
         const missing = [...keys].filter((k) => !dict[k]);

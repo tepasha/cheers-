@@ -9,6 +9,7 @@ import { buddiesSynced } from '../store/slices/buddiesSlice';
 import { syncHangouts } from '../store/thunks/lifecycle';
 import { meetupsReconciled } from '../store/slices/meetupsSlice';
 import { restoreFavoritesFromCloud } from '../store/thunks/favorites';
+import { restoreGamificationFromCloud } from '../store/thunks/gamification';
 import { syncBlocksFromCloud } from '../store/thunks/safety';
 import { getBatterySaverConfig } from '../logic/batterySaver';
 import { coarseCoordinate } from '../logic/privacy';
@@ -72,6 +73,10 @@ export function useFirestoreStreams() {
 
   useEffect(() => {
     if (allowed) void dispatch(restoreFavoritesFromCloud());
+  }, [dispatch, allowed, userId, generation]);
+
+  useEffect(() => {
+    if (allowed) void dispatch(restoreGamificationFromCloud());
   }, [dispatch, allowed, userId, generation]);
 
   useEffect(() => {

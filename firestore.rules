@@ -483,7 +483,7 @@ service cloud.firestore {
         && request.resource.data.token.matches('^Expo(nent)?PushToken\\[[A-Za-z0-9_-]{10,60}\\]$')
         && deviceId == request.resource.data.token.replace('[^A-Za-z0-9_-]', '_')
         && request.resource.data.platform in ['ios', 'android']
-        && request.resource.data.language in ['uk', 'en', 'pl', 'de']
+        && request.resource.data.language in ['uk', 'en']
         && request.resource.data.updatedAt is string;
       allow read, delete: if verified() && resource.data.uid == request.auth.uid;
     }

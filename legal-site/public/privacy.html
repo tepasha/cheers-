@@ -1,0 +1,170 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Будьмо! — Політика конфіденційності / Privacy Policy</title><style>
+:root{color-scheme:light dark;--bg:#0a0a0a;--fg:#f5f5f5;--dim:#a3a3a3;--accent:#f59e0b;--line:#262626}
+@media (prefers-color-scheme: light){:root{--bg:#fff;--fg:#171717;--dim:#525252;--line:#e5e5e5;--accent:#b45309}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}a{color:var(--accent)}
+nav{display:flex;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:24px;font-size:14px}
+h1{font-size:28px;line-height:1.25}h2{margin-top:32px}table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+td,th{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}.lang{margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}
+</style></head><body><main><nav><a href="/privacy">Політика конфіденційності / Privacy</a><a href="/terms">Умови / Terms</a><a href="/delete-account">Видалення акаунта / Delete account</a><a href="/child-safety">Безпека дітей / Child safety</a></nav><h1>Політика конфіденційності «Будьмо!»</h1>
+<p><strong>Контролер даних:</strong> Pavlo, фізична особа, розробник застосунку. <strong>Контакт:</strong> tepasha.90@gmail.com, підтримка в Telegram: <a href="https://t.me/cheers_support_bot">t.me/cheers_support_bot</a>.
+<strong>Дата чинності:</strong> 30.11.2026.</p>
+<h2>Дані та їх призначення</h2>
+<table>
+<thead>
+<tr>
+<th>Дані</th>
+<th>Призначення та одержувачі</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email та обліковий запис</td>
+<td>Вхід і підтвердження адреси через Firebase Authentication; пароль нам недоступний</td>
+</tr>
+<tr>
+<td>Google/Apple email, ім'я й дозволене фото</td>
+<td>Вхід через відповідного провайдера; пароль провайдера нам недоступний</td>
+</tr>
+<tr>
+<td>Дата народження та згода з умовами</td>
+<td>Перевірка заявленого віку 21+, облік згоди; приватний профіль Firebase, доступний власнику й адміністрації</td>
+</tr>
+<tr>
+<td>Ім'я, фото, опис, добровільні інтереси й уподобання</td>
+<td>Профіль для спілкування; Firebase і дозволені користувачі</td>
+</tr>
+<tr>
+<td>Геолокація</td>
+<td>GPS на пристрої для відстаней. Пошук використовує район; показ себе поруч вмикається окремо. До профілю передається округлена позиція, сітка 0,02°, приблизно 2 км по широті</td>
+</tr>
+<tr>
+<td>Час візиту</td>
+<td>Службова присутність у Firebase; іншим людям час останнього візиту не повертається</td>
+</tr>
+<tr>
+<td>Повідомлення й пропозиції зустрічей</td>
+<td>Спілкування; зашифроване зберігання у Firebase, доступ співрозмовників. Це не наскрізне шифрування</td>
+</tr>
+<tr>
+<td>Столики, зустрічі, місця та відповіді</td>
+<td>Показ іншим повнолітнім підтвердженим користувачам; Firebase</td>
+</tr>
+<tr>
+<td>Push токен, платформа й мова</td>
+<td>Доставка через Firebase Functions, Expo та Apple/Google</td>
+</tr>
+<tr>
+<td>Скарги й блокування</td>
+<td>Розгляд зловживань адміністрацією та безпека; Firebase</td>
+</tr>
+<tr>
+<td>Прогрес, друзі й обране</td>
+<td>Функції акаунта; приватні документи Firebase</td>
+</tr>
+<tr>
+<td>Реклама</td>
+<td>Google AdMob показує неперсоналізовану рекламу. SDK отримує рекламний ідентифікатор пристрою (Android), IP-адресу, приблизне місце за IP, модель пристрою та взаємодію з рекламою для показу, обмеження частоти й захисту від шахрайства. Точна геолокація, профіль і повідомлення рекламі не передаються. У EEA/UK запитується згода; змінити її можна в Профілі → «Налаштування реклами»</td>
+</tr>
+<tr>
+<td>Звіти про збої</td>
+<td>Sentry: стек помилки, версія збірки, OS та характеристики пристрою. JS-події очищаються від повідомлень, профілю, user і мережевих payload; replay та screenshots вимкнені</td>
+</tr>
+</tbody>
+</table>
+<p>Показ себе поруч вимкнений за замовчуванням. Ручний район не публікується як GPS позиція. Можна вимкнути показ у Профілі; видалення серверних координат потребує з'єднання. Округлена позиція все одно може визначати ваш район. Публічні події містять місце зустрічі й залишаються спільними навіть між заблокованими людьми; приєднання блокованого обмежене.</p>
+<p>Текст повідомлення не передається у стандартний push. Стандартний push має загальний текст і маршрут чату. Персоналізована реклама й рекламне відстеження між застосунками не використовуються; на iOS дозвіл на відстеження (ATT) не запитується. Скинути рекламний ID можна в налаштуваннях телефону. Фото Google завантажуються з Google; довільні зовнішні фото профілю не показуються.</p>
+<h2>Підстави й постачальники</h2>
+<p>Ми обробляємо дані для виконання договору (надання функцій застосунку), на підставі вашої добровільної згоди (показ себе поруч, push-сповіщення, реклама в EEA/UK), законного інтересу (безпека користувачів, захист від зловживань, діагностика збоїв) і для виконання вимог закону.
+Інфраструктурні постачальники: Google Firebase, Google AdMob (реклама; <a href="https://policies.google.com/technologies/partner-sites">політика Google</a>), Expo, Apple/Google та Sentry. Постачальники можуть обробляти дані на серверах у США, ЄС та інших країнах; міжнародна передача відбувається на умовах їхніх стандартних договірних положень.</p>
+<h2>Строки та видалення</h2>
+<p>Дані акаунта зберігаються до видалення. Видалення потребує повторного входу через пароль, Google або Apple і стирає Auth, профіль, приватні дані, друзів, обране, блокування, власні події, участь у чужих подіях, пристрої, ім'я й фото в чатах. Групи зберігаються для інших учасників, авторство адміністратора передається.</p>
+<p>Повідомлення залишаються в чатах співрозмовників без імені й фото. UID може лишатися як псевдонімний технічний ідентифікатор. Контент, який співрозмовник уже зберіг офлайн, неможливо відкликати віддалено.</p>
+<p>Столики живуть 4 години. Зустрічі видимі до 24 годин після початку, потім зберігаються в архіві 30 днів. Скарги зберігаються 90 днів після серверного отримання; при видаленні акаунта імена та фото стираються, технічні UID лишаються для модерації. Очищення виконується за розкладом. Push-прив'язка діє до 24 годин без поновлення; прострочені записи прибираються після додаткової доби. Квитанції push — до 24 годин. Звіти про збої зберігаються в Sentry до 90 днів. Резервні копії інфраструктури Google Firebase перезаписуються в межах їхніх строків.</p>
+<p>Самостійне видалення: Профіль → Видалити акаунт. Запит без застосунку: tepasha.90@gmail.com або сторінка https://gen-lang-client-0429616726.web.app/delete-account.</p>
+<h2>Права та віковий доступ</h2>
+<p>Для доступу, виправлення, видалення, перенесення даних, відкликання згоди або скарги звертайтеся на tepasha.90@gmail.com. Ми відповідаємо протягом 30 днів. Ви також можете звернутися до органу захисту персональних даних своєї країни (в Україні — Уповноважений Верховної Ради України з прав людини).
+Застосунок призначений для осіб від 21 року. Ми перевіряємо заявлену дату народження на сервері, без перевірки документів. Молодша особа не отримує доступу до спільних функцій. Якщо акаунт потрібно видалити, діє та сама вимога повторного підтвердження особи.</p>
+<h2>Безпека та зміни</h2>
+<p>Доступ обмежується Auth та правилами Firestore, передавання використовує TLS, нативний локальний кеш шифрується. Шифрування чатів не є E2EE. Про суттєві зміни повідомляємо; актуальну політику публікуємо за цією адресою.</p><section class="lang" lang="en"><h1>«Будьмо!» (Cheers!) Privacy Policy</h1>
+<p><strong>Data controller:</strong> Pavlo, private individual, the app's developer. <strong>Contact:</strong> tepasha.90@gmail.com, support on Telegram: <a href="https://t.me/cheers_support_bot">t.me/cheers_support_bot</a>.
+<strong>Effective date:</strong> 30 November 2026.</p>
+<h2>What we collect and why</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Purpose and recipients</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email and account</td>
+<td>Sign-in and email verification through Firebase Authentication; we never see your password</td>
+</tr>
+<tr>
+<td>Google/Apple email, name and the photo you allow</td>
+<td>Sign-in with that provider; we never see the provider's password</td>
+</tr>
+<tr>
+<td>Date of birth and acceptance of the terms</td>
+<td>Checking the declared age of 21+, recording consent; private Firebase profile, visible to you and the administrators</td>
+</tr>
+<tr>
+<td>Name, photo, bio, optional interests and preferences</td>
+<td>Your profile for meeting people; Firebase and permitted users</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>GPS on the device to compute distances. Search uses your area; showing yourself nearby is a separate opt-in. Only a rounded position (0.02° grid, about 2 km north–south) is sent to your profile</td>
+</tr>
+<tr>
+<td>Visit time</td>
+<td>Technical presence in Firebase; your last-seen time is not shown to other people</td>
+</tr>
+<tr>
+<td>Messages and meetup proposals</td>
+<td>Conversations; stored encrypted in Firebase, readable by the people in the chat. This is not end-to-end encryption</td>
+</tr>
+<tr>
+<td>Tables, meetups, places and replies</td>
+<td>Shown to other verified adult users; Firebase</td>
+</tr>
+<tr>
+<td>Push token, platform and language</td>
+<td>Delivery through Firebase Functions, Expo and Apple/Google</td>
+</tr>
+<tr>
+<td>Reports and blocks</td>
+<td>Abuse handling by the administrators and safety; Firebase</td>
+</tr>
+<tr>
+<td>Progress, friends and saved items</td>
+<td>Account features; private Firebase documents</td>
+</tr>
+<tr>
+<td>Advertising</td>
+<td>Google AdMob shows non-personalised ads. The SDK receives the device advertising ID (Android), IP address, approximate location derived from the IP, device model and ad interactions, for ad delivery, frequency capping and fraud prevention. Precise location, your profile and your messages are never passed to advertising. In the EEA/UK consent is requested; you can change it in Profile → "Ad settings"</td>
+</tr>
+<tr>
+<td>Crash reports</td>
+<td>Sentry: error stack, build version, OS and device characteristics. JavaScript events are stripped of messages, profile, user and network payloads; session replay and screenshots are off</td>
+</tr>
+</tbody>
+</table>
+<p>Showing yourself nearby is off by default. A district you pick by hand is never published as a GPS position. You can turn showing yourself off in Profile; deleting the coordinates on the server needs a connection. A rounded position can still reveal your area. Public events contain the meeting place and stay shared even between people who blocked each other; a blocked person's ability to join is limited.</p>
+<p>Message text is not included in standard push notifications: they carry generic text and the chat route. We do not use personalised advertising or cross-app tracking; on iOS the tracking permission (ATT) is not requested. You can reset the advertising ID in your phone settings. Google photos are loaded from Google; arbitrary external profile photos are not shown.</p>
+<h2>Legal bases and providers</h2>
+<p>We process data to perform our contract with you (providing the app's features), on the basis of your voluntary consent (showing yourself nearby, push notifications, advertising in the EEA/UK), our legitimate interest (user safety, abuse prevention, crash diagnostics) and to comply with the law.
+Infrastructure providers: Google Firebase, Google AdMob (advertising; <a href="https://policies.google.com/technologies/partner-sites">Google's policy</a>), Expo, Apple/Google and Sentry. Providers may process data on servers in the USA, the EU and other countries; international transfers rely on their standard contractual clauses.</p>
+<h2>Retention and deletion</h2>
+<p>Account data is kept until you delete the account. Deletion requires signing in again with your password, Google or Apple, and erases your sign-in, profile, private data, friends, saved items, blocks, your own events, your participation in other people's events, devices, and your name and photo in chats. Groups stay for the other members; administrator rights are transferred.</p>
+<p>Messages stay in your contacts' chats without your name or photo. A UID may remain as a pseudonymous technical identifier. Content another person has already stored offline cannot be recalled remotely.</p>
+<p>Tables last 4 hours. Meetups are visible until 24 hours after they start, then archived for 30 days. Reports are kept for 90 days after the server receives them; when an account is deleted, names and photos are erased and technical UIDs stay for moderation. Clean-up runs on a schedule. A push registration lasts up to 24 hours without renewal; expired records are removed after one more day. Push receipts: up to 24 hours. Crash reports are kept in Sentry for up to 90 days. Google Firebase infrastructure backups are overwritten within their own retention periods.</p>
+<p>Delete it yourself: Profile → Delete account. Request without the app: tepasha.90@gmail.com or https://gen-lang-client-0429616726.web.app/delete-account.</p>
+<h2>Your rights and age limit</h2>
+<p>For access, correction, deletion, portability, withdrawing consent or a complaint, write to tepasha.90@gmail.com. We reply within 30 days. You can also complain to the data protection authority of your country.
+The app is for people aged 21 and over. We check the declared date of birth on the server, without checking documents. A younger person gets no access to the shared features. Deleting such an account requires the same re-authentication.</p>
+<h2>Security and changes</h2>
+<p>Access is limited by Firebase Auth and Firestore rules, data in transit uses TLS, and the native local cache is encrypted. Chat encryption is not end-to-end. We announce material changes and publish the current policy at this address.</p></section></main></body></html>

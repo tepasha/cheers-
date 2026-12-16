@@ -17,9 +17,9 @@ export const selectUser = (s: RootState) => s.auth.user;
  */
 export const selectCanUseApp = createSelector(
   [(s: RootState) => s.auth.user.isLoggedIn, (s: RootState) => s.auth.user.emailVerified, (s: RootState) => s.auth.user.birthDate,
-    (s: RootState) => s.auth.user.serverEligible, (s: RootState) => s.location.current, (s: RootState) => s.settings.simulateRuBlock],
-  (isLoggedIn, emailVerified, birthDate, eligible, location, simulate): boolean =>
-    isLoggedIn === true && emailVerified === true && eligible !== false && checkAge(birthDate) === 'ok' && !checkRussianTerritoryRestriction(location, simulate).isBlocked
+    (s: RootState) => s.auth.user.serverEligible, (s: RootState) => s.location.current],
+  (isLoggedIn, emailVerified, birthDate, eligible, location): boolean =>
+    isLoggedIn === true && emailVerified === true && eligible !== false && checkAge(birthDate) === 'ok' && !checkRussianTerritoryRestriction(location).isBlocked
 );
 export const selectLocation = (s: RootState) => s.location.current;
 export const selectSettings = (s: RootState) => s.settings;
@@ -34,8 +34,8 @@ const selectBlockedIds = createSelector([selectBlockedUsers], (blocked) => new S
 const selectFriendIds = createSelector([(s: RootState) => s.friends.ids], (ids) => new Set(ids));
 
 export const selectGeoBlock = createSelector(
-  [selectLocation, (s: RootState) => s.settings.simulateRuBlock],
-  (location, simulate) => checkRussianTerritoryRestriction(location, simulate)
+  [selectLocation],
+  (location) => checkRussianTerritoryRestriction(location)
 );
 
 /**

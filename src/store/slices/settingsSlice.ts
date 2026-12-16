@@ -11,7 +11,6 @@ interface SettingsState {
   languageIsManual: boolean;
   batterySaver: boolean;
   shareLocation: boolean;
-  simulateRuBlock: boolean;
   push: PushNotificationSettings;
   gamificationTourSeen: boolean;
 }
@@ -24,7 +23,6 @@ const initialState: SettingsState = {
   languageIsManual: false,
   batterySaver: false,
   shareLocation: false,
-  simulateRuBlock: false,
   push: {
     soundEnabled: true,
     bannerEnabled: true,
@@ -53,9 +51,6 @@ const settingsSlice = createSlice({
     batterySaverSet(state, action: PayloadAction<boolean>) {
       state.batterySaver = action.payload;
     },
-    ruBlockSimulationSet(state, action: PayloadAction<boolean>) {
-      state.simulateRuBlock = action.payload;
-    },
     pushSettingsUpdated(state, action: PayloadAction<Partial<PushNotificationSettings>>) {
       state.push = { ...state.push, ...action.payload };
     },
@@ -77,7 +72,6 @@ export const {
   languageChosen,
   languageAutoDetected,
   batterySaverSet,
-  ruBlockSimulationSet,
   pushSettingsUpdated,
   gamificationTourSeenSet,
 } = settingsSlice.actions;

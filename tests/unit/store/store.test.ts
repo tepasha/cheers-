@@ -5,6 +5,7 @@ import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import auth, { loggedIn, loggedOut, sessionTouched, profileUpdated } from '@/store/slices/authSlice';
 import settings, { languageAutoDetected, languageChosen } from '@/store/slices/settingsSlice';
 import location, { locationUpdated } from '@/store/slices/locationSlice';
+import { INITIAL_USER_LOCATION } from '@/services/geoService';
 import buddies, { buddiesSynced } from '@/store/slices/buddiesSlice';
 import hangouts, { expiredHangoutsPruned, hangoutClosed, hangoutJoined, hangoutPublished, hangoutsSynced } from '@/store/slices/hangoutsSlice';
 import chats, { MAX_MESSAGES_PER_THREAD, inboxSynced, chatDeleted, chatRead, directChatEnsured, groupChatCreated, messageAppended, messagesReceived, participantsAdded } from '@/store/slices/chatsSlice';
@@ -30,7 +31,12 @@ import { BuddyProfile, ChatThread, HangoutAlert, Message, PushNotificationItem }
 import type { RootState } from '@/store/index';
 
 const rootReducer = combineReducers({ outbox, auth, settings, location, buddies, hangouts, chats, friends, notifications, gamification, meetups, safety, favorites, ui });
-const makeStore = () => configureStore({ reducer: rootReducer });
+// A phone in Kyiv: the buddies below live there and the UI is Ukrainian
+const makeStore = () => {
+  const store = configureStore({ reducer: rootReducer });
+  store.dispatch(locationUpdated({ ...INITIAL_USER_LOCATION, lat: 50.4635, lng: 30.518, locationName: 'Київ, Поділ (Контрактова площа)' }));
+  return store;
+};
 const state = (store: ReturnType<typeof makeStore>) => store.getState() as unknown as RootState;
 
 const buddy = (id: string, over: Partial<BuddyProfile> = {}): BuddyProfile => ({
@@ -105,12 +111,12 @@ describe('auth slice', () => {
 describe('settings slice', () => {
   it('auto-detects language only until the user picks one', () => {
     const store = makeStore();
-    store.dispatch(languageAutoDetected({ lang: 'pl', hint: 'geo' }));
-    expect(state(store).settings.language).toBe('pl');
+    store.dispatch(languageAutoDetected({ lang: 'uk', hint: 'geo' }));
+    expect(state(store).settings.language).toBe('uk');
 
-    store.dispatch(languageChosen('de'));
-    store.dispatch(languageAutoDetected({ lang: 'en', hint: 'geo' }));
-    expect(state(store).settings.language).toBe('de');
+    store.dispatch(languageChosen('en'));
+    store.dispatch(languageAutoDetected({ lang: 'uk', hint: 'geo' }));
+    expect(state(store).settings.language).toBe('en');
     expect(state(store).settings.languageIsManual).toBe(true);
   });
 });
@@ -184,6 +190,13 @@ describe('chats slice', () => {
     expect(t.messages).toHaveLength(MAX_MESSAGES_PER_THREAD);
     expect(t.messages[0].id).toBe('m25');
     expect(t.lastMessage).toBe(`text m${MAX_MESSAGES_PER_THREAD + 24}`);
+  });
+
+  it('follows a direct chat partner who renamed themselves', () => {
+    const store = withThread();
+    const before = state(store).chats.threads[0].buddy;
+    store.dispatch(inboxSynced({ myId: 'me', openChatId: null, chats: [{ thread: thread(), peer: { name: 'Олена', avatar: '' } }] }));
+    expect(state(store).chats.threads[0].buddy).toMatchObject({ id: before.id, name: 'Олена' });
   });
 
   it('clears unread, updates proposals, adds participants and deletes', () => {

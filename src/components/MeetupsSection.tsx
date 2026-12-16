@@ -5,10 +5,9 @@ import { Avatar, Badge, Button, Card, Chip, EmptyState, Field, Icon, IconButton,
 import type { ReportTarget } from './ReportSheet';
 import { colors, radius, spacing, typography } from '../theme';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { selectBuddies, selectLocation, selectMeetups } from '../store/selectors';
+import { selectBuddies, selectMeetups } from '../store/selectors';
 import { cancelMeetup, createMeetup, inviteToMeetup, joinMeetup, leaveMeetup } from '../store/thunks/meetups';
 import { BuddyProfile, GroupMeetup } from '../types';
-import { GOOGLE_MAPS_VENUES } from '../data/venuesData';
 import { addDays, formatDateInput, toIsoDateTime } from '../logic/dateInput';
 import { addMeetupToCalendar } from '../services/calendarService';
 import { useTr } from '../hooks/useT';
@@ -41,6 +40,13 @@ export const MeetupsSection = ({ onReport }: { onReport: (t: ReportTarget) => vo
   const join = (m: GroupMeetup) => {
     if (!dispatch(joinMeetup(m.id))) Alert.alert(tr('Немає місць'), tr('У цій зустрічі вже всі місця зайняті.'));
   };
+
+  // Cancelling affects every participant, so it asks first (like closing a hangout does)
+  const confirmCancel = (m: GroupMeetup) =>
+    Alert.alert(tr('Скасувати зустріч?'), tr('«{title}» буде скасовано для всіх учасників.', { title: m.title }), [
+      { text: tr('Назад'), style: 'cancel' },
+      { text: tr('Скасувати'), style: 'destructive', onPress: () => dispatch(cancelMeetup(m.id)) },
+    ]);
 
   const calendar = async (m: GroupMeetup) => {
     try {
@@ -94,7 +100,7 @@ export const MeetupsSection = ({ onReport }: { onReport: (t: ReportTarget) => vo
                 <IconButton icon="calendar" label={tr('Додати в календар')} onPress={() => calendar(m)} />
                 {host && <IconButton icon="user-plus" label={tr('Запросити')} onPress={() => setInviting(m.id)} />}
                 {host ? (
-                  <Button label={tr('Скасувати')} small variant="danger" onPress={() => dispatch(cancelMeetup(m.id))} />
+                  <Button label={tr('Скасувати')} small variant="danger" onPress={() => confirmCancel(m)} />
                 ) : me?.status === 'going' ? (
                   <Button label={tr('Не піду')} small variant="secondary" onPress={() => dispatch(leaveMeetup(m.id))} />
                 ) : (
@@ -116,29 +122,17 @@ const CreateMeetupSheet = ({ onClose }: { onClose: () => void }) => {
   const tr = useTr();
   const dispatch = useAppDispatch();
   const buddies = useAppSelector(selectBuddies);
-  const location = useAppSelector(selectLocation);
   const now = useCurrentTime();
   const today = new Date(now);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [venue, setVenue] = useState('');
   const [address, setAddress] = useState('');
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [date, setDate] = useState(() => formatDateInput(addDays(new Date(), 1)));
   const [time, setTime] = useState('19:00');
   const [drink, setDrink] = useState('');
   const [max, setMax] = useState('6');
   const [invited, setInvited] = useState<string[]>([]);
-
-  const venues = useMemo(
-    () =>
-      [...GOOGLE_MAPS_VENUES]
-        .map((v) => ({ v, d: Math.hypot(v.lat - location.lat, v.lng - location.lng) }))
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 10)
-        .map(({ v }) => v),
-    [location.lat, location.lng]
-  );
 
   const iso = toIsoDateTime(date, time);
   const future = iso !== null && Date.parse(iso) > now;
@@ -158,8 +152,6 @@ const CreateMeetupSheet = ({ onClose }: { onClose: () => void }) => {
         dateTimeIso: iso,
         drinkPreference: drink,
         maxParticipants: maxNum,
-        lat: coords?.lat,
-        lng: coords?.lng,
         invitedBuddies: buddies.filter((b) => invited.includes(b.id)),
       })
     );
@@ -173,22 +165,7 @@ const CreateMeetupSheet = ({ onClose }: { onClose: () => void }) => {
     <Sheet visible onClose={onClose} title={tr('Нова зустріч')} footer={<Button label={tr('Створити (+75 XP)')} icon="check" disabled={!valid} onPress={submit} />}>
       <Field label={tr('НАЗВА')} value={title} onChangeText={setTitle} placeholder={tr('Напр. Настілки у Squat 17b')} maxLength={60} />
       <Field label={tr('ОПИС')} value={description} onChangeText={setDescription} multiline maxLength={240} />
-      <Text style={typography.label}>{tr('ЗАКЛАДИ ПОРУЧ')}</Text>
-      <Row style={{ flexWrap: 'wrap', marginVertical: spacing.sm }}>
-        {venues.map((v) => (
-          <Chip
-            key={v.id}
-            label={v.name}
-            selected={venue === v.name}
-            onPress={() => {
-              setVenue(v.name);
-              setAddress(`${v.district}, ${v.address}`);
-              setCoords({ lat: v.lat, lng: v.lng });
-            }}
-          />
-        ))}
-      </Row>
-      <Field label={tr('ЗАКЛАД')} value={venue} onChangeText={(t) => { setVenue(t); setCoords(null); }} />
+      <Field label={tr('ЗАКЛАД')} value={venue} onChangeText={setVenue} />
       <Field label={tr('АДРЕСА')} value={address} onChangeText={setAddress} />
       <Text style={typography.label}>{tr('ДАТА')}</Text>
       <Row style={{ flexWrap: 'wrap', marginVertical: spacing.sm }}>

@@ -12,8 +12,6 @@
     "lint:fix": "eslint src tests App.tsx index.ts --fix",
     "test": "vitest run",
     "test:watch": "vitest",
-    "emulators:demo": "node scripts/demo-emulators.mjs",
-    "seed:demo": "node scripts/seed-demo.mjs",
     "test:rules": "npx --yes firebase-tools@15.32.1 emulators:exec --only firestore --project demo-budmo-rules --config firebase.emulator.json \"vitest run --config vitest.rules.config.mts\""
   },
   "dependencies": {
@@ -29,25 +27,25 @@
     "@react-navigation/native-stack": "^7.20.0",
     "@reduxjs/toolkit": "^2.13.0",
     "@sentry/react-native": "~7.11.0",
-    "expo": "~57.0.32",
+    "expo": "~57.0.27",
     "expo-apple-authentication": "~57.0.2",
     "expo-clipboard": "~57.0.2",
     "expo-constants": "~57.0.20",
-    "expo-crypto": "~57.0.4",
-    "expo-dev-client": "~57.0.21",
+    "expo-crypto": "~57.0.3",
+    "expo-dev-client": "~57.0.19",
     "expo-file-system": "~57.0.7",
     "expo-font": "~57.0.4",
     "expo-haptics": "~57.0.3",
     "expo-image": "~57.0.5",
-    "expo-location": "~57.0.23",
-    "expo-network": "~57.0.3",
-    "expo-notifications": "~57.0.25",
+    "expo-location": "~57.0.20",
+    "expo-network": "~57.0.2",
+    "expo-notifications": "~57.0.22",
     "expo-secure-store": "~57.0.4",
-    "expo-sharing": "~57.0.25",
-    "expo-splash-screen": "~57.0.11",
+    "expo-sharing": "~57.0.22",
+    "expo-splash-screen": "~57.0.9",
     "expo-status-bar": "~57.0.1",
     "expo-system-ui": "~57.0.4",
-    "expo-updates": "~57.0.27",
+    "expo-updates": "~57.0.25",
     "firebase": "^12.19.0",
     "geofire-common": "^6.0.0",
     "react": "19.2.3",
@@ -76,11 +74,9 @@
   },
   "overrides": {
     "@grpc/grpc-js": "1.13.6",
-    "uuid": "11.1.1"
-  },
-  "allowScripts": {
-    "@firebase/util@1.15.3": true,
-    "@sentry/cli@2.58.4": true,
-    "protobufjs@7.6.6": true
+    "uuid": "11.1.1",
+    "@expo/fingerprint": {
+      "minimatch": "11.0.9"
+    }
   }
 }

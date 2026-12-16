@@ -11,6 +11,7 @@ import {
 import { friendAdded, friendRemoved } from '../slices/friendsSlice';
 import { hangoutClosed, hangoutJoined, hangoutPublished } from '../slices/hangoutsSlice';
 import { addBonusXp, recordCheckIn } from './gamification';
+import { FRIEND_XP } from '../../logic/gamification';
 import { pushNotification } from './notifications';
 import { analyticsService } from '../../services/analyticsService';
 import { sounds } from '../../services/soundService';
@@ -244,13 +245,13 @@ export const addFriend =
     const userId = state.auth.user.id;
     dispatch(friendAdded(buddy));
     sounds.playClink();
-    dispatch(addBonusXp(50, tr('🤝 Новий друг «{name}»! (+50 XP)', { name: buddy.name })));
+    dispatch(addBonusXp(FRIEND_XP, tr('🤝 Новий друг «{name}»! (+50 XP)', { name: buddy.name })));
     dispatch(
       pushNotification({
         type: 'friend_added',
         title: tr('🤝 {name} тепер у друзях!', { name: buddy.name }),
         body: tr('Ви додали {name} до друзів.', { name: buddy.name }),
-        subtitle: tr('Тепер ви бачите їхню активність та статус у барах! (+50 XP)'),
+        subtitle: tr('Тепер ви бачите їхню активність та статус у барах!'),
         buddyName: buddy.name,
         buddyId: buddy.id,
         avatar: buddy.avatar,
@@ -275,6 +276,8 @@ export const removeFriend =
     if (!state.friends.ids.includes(buddyId)) return;
 
     dispatch(friendRemoved(buddyId));
+    // Adding the friend earned FRIEND_XP; without this, remove + add again could be repeated to farm levels
+    dispatch(addBonusXp(-FRIEND_XP));
     sounds.playTap();
     dispatch(queueSync('removeFriendFromFirestore', `friend:${buddyId}`, [state.auth.user.id, buddyId]));
   };
@@ -317,6 +320,8 @@ export const joinHangout =
 
     analyticsService.trackMeetupAction('join', hangoutId, { bar_name: target?.barName });
     dispatch(hangoutJoined({ hangoutId, userId }));
+    // The XP table and the "party soul" achievement (3 tables) promise this; each table counts once (joinedUsers above)
+    dispatch(recordCheckIn({ barName: target.barName, area: target.locationArea || undefined, type: 'hangout_join' }));
     dispatch(
       pushNotification({
         type: 'hangout_alert',

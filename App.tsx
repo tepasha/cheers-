@@ -14,6 +14,7 @@ import { EndedTableModal, PushBanner } from './src/components/shell';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { useAppLifecycle, usePendingChatOpen } from './src/hooks/useAppLifecycle';
 import { useAppSelector } from './src/store/hooks';
+import { useTr } from './src/hooks/useT';
 import { analyticsService } from './src/services/analyticsService';
 import { colors } from './src/theme';
 import { ModalHost } from './src/components/ModalLayer';
@@ -29,6 +30,7 @@ const navTheme: Theme = {
 
 /** Mounted under the store + persist gate so every hook sees rehydrated state */
 const AppShell = () => {
+  const tr = useTr();
   useAppLifecycle();
   const [navReady, setNavReady] = useState(false);
   usePendingChatOpen(navReady);
@@ -52,6 +54,9 @@ const AppShell = () => {
     <NavigationContainer
       ref={navigationRef}
       theme={navTheme}
+      // Browser tab title. Before sign-in no navigator is mounted, so there are no route options: without a fallback
+      // the tab read "undefined"
+      documentTitle={{ formatter: (options) => (options?.title ? `${options.title} · ${tr('Будьмо!')}` : tr('Будьмо!')) }}
       onReady={() => {
         setNavReady(true);
         SplashScreen.hideAsync().catch(() => {});

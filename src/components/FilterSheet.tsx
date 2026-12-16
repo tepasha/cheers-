@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { Button, Chip, Row, SectionTitle, Sheet } from './ui';
 import { colors, spacing, typography } from '../theme';
 import { DrinkType, FilterSettings, MoodType } from '../types';
-import { DRINK_METADATA, MOOD_METADATA, POPULAR_INTERESTS } from '../data/mockData';
+import { DRINK_METADATA, MOOD_METADATA, POPULAR_INTERESTS } from '../data/metadata';
 import { DEFAULT_FILTERS, MAX_FILTER_DISTANCE_KM } from '../logic/buddyFilters';
 import { useTr } from '../hooks/useT';
 

@@ -1,5 +1,5 @@
 import { BuddyProfile, FilterSettings } from '../types';
-import { POPULAR_INTERESTS } from '../data/mockData';
+import { POPULAR_INTERESTS } from '../data/metadata';
 
 export const MAX_FILTER_DISTANCE_KM = 5;
 

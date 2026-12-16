@@ -3,6 +3,7 @@ import { BuddyProfile, GroupMeetup } from '../../types';
 import type { AppThunk } from '../hooks';
 import { meetupUpserted } from '../slices/meetupsSlice';
 import { addBonusXp } from './gamification';
+import { MEETUP_XP } from '../../logic/gamification';
 import { pushNotification } from './notifications';
 import {
   addInvitees,
@@ -33,7 +34,7 @@ export const createMeetup =
 
     dispatch(meetupUpserted(meetup));
     sounds.playMatchCheer();
-    dispatch(addBonusXp(75, tr('Заплановано групову зустріч «{title}»', { title: meetup.title })));
+    dispatch(addBonusXp(MEETUP_XP, tr('Заплановано групову зустріч «{title}»', { title: meetup.title })));
     dispatch(
       pushNotification({
         type: 'meetup_invite',
@@ -131,9 +132,11 @@ export const cancelMeetup =
   (dispatch, getState) => {
     const meetup = findMeetup(getState, meetupId);
     if (!meetup) return;
-    if (meetup.creatorId !== getState().auth.user.id) return;
+    if (meetup.creatorId !== getState().auth.user.id || meetup.status === 'cancelled') return;
     const updated = cancelMeetupLogic(meetup);
     dispatch(meetupUpserted(updated));
+    // Creating it earned MEETUP_XP; without this, create + cancel could be repeated to farm levels
+    dispatch(addBonusXp(-MEETUP_XP));
     sounds.playTap();
     analyticsService.trackMeetupAction('cancel', meetupId);
     dispatch(queueSync('saveMeetup', 'meetup:' + updated.id, [updated]));

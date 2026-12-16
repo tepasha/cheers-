@@ -2,6 +2,13 @@ import outbox from '@/store/slices/outboxSlice';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
+// Seat notifications reach the sound service, which loads a native module
+vi.mock('expo-haptics', () => ({
+  impactAsync: vi.fn().mockResolvedValue(undefined),
+  notificationAsync: vi.fn().mockResolvedValue(undefined),
+  ImpactFeedbackStyle: { Light: 0, Medium: 1, Soft: 2, Rigid: 3 },
+  NotificationFeedbackType: { Success: 0, Warning: 1, Error: 2 },
+}));
 vi.mock('@/services/firebase', () => ({ db: {}, auth: {}, firebaseApp: {} }));
 vi.mock('@/services/firestoreSyncService', () => ({
   firestoreSyncService: { renewHangout: vi.fn() },

@@ -4,10 +4,10 @@ import {
   MOOD_METADATA, 
   PAYMENT_METADATA, 
   POPULAR_INTERESTS,
-} from '@/data/mockData';
+} from '@/data/metadata';
 import { ALL_TOASTS, TOAST_CATEGORIES } from '@/data/toastsData';
 
-describe('mockData integrity tests', () => {
+describe('metadata integrity tests', () => {
   it('should have complete metadata for all drinks', () => {
     const keys = Object.keys(DRINK_METADATA);
     expect(keys.length).toBeGreaterThanOrEqual(8);

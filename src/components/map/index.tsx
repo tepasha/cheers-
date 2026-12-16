@@ -5,3 +5,4 @@
  */
 export { default as MapView, Circle, Marker } from 'react-native-maps';
 export type { Region } from 'react-native-maps';
+export { DARK_MAP_STYLE } from './darkMapStyle';

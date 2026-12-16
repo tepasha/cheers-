@@ -74,7 +74,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
 
-const storeFor = (uid: string, language: 'uk' | 'en' | 'pl' | 'de' = 'uk') => {
+const storeFor = (uid: string, language: 'uk' | 'en' = 'uk') => {
   const store = configureStore({ reducer: combineReducers({ location, outbox, auth, safety, notifications, settings, ui }) });
   store.dispatch(loggedIn(createUser({ id: uid, email: `${uid}@example.com`, emailVerified: true, birthDate: '1990-01-01' })));
   store.dispatch(languageChosen(language));
@@ -87,7 +87,7 @@ const phone = (token: string, platform: 'ios' | 'android' = 'ios') =>
   vi.mocked(registerForPush).mockResolvedValue({ status: 'registered', token, platform });
 
 /** Registers a phone for `uid` the way the app does */
-const registerPhone = async (uid: string, token: string, language: 'uk' | 'en' | 'pl' | 'de' = 'uk') => {
+const registerPhone = async (uid: string, token: string, language: 'uk' | 'en' = 'uk') => {
   as(uid);
   phone(token);
   expect(await run(storeFor(uid, language), registerPush({ ask: true }))).toBe('registered');
@@ -118,18 +118,18 @@ const aliceWrites = async (text = 'Дуже особистий текст') => {
 describe('registering a phone through the real client', () => {
   it('writes a device document the rules accept, keyed by the token', async () => {
     const token = tokenOf('bobphone');
-    await registerPhone('bob', token, 'pl');
+    await registerPhone('bob', token, 'en');
     const stored = (await adminDb.doc(`devices/${deviceIdFor(token)}`).get()).data();
-    expect(stored).toMatchObject({ uid: 'bob', token, platform: 'ios', language: 'pl' });
+    expect(stored).toMatchObject({ uid: 'bob', token, platform: 'ios', language: 'en' });
   });
 
   it('registering again (language change, app update) updates the same document', async () => {
     const token = tokenOf('bobphone');
     await registerPhone('bob', token, 'uk');
-    await registerPhone('bob', token, 'de');
+    await registerPhone('bob', token, 'en');
     const all = await adminDb.collection('devices').get();
     expect(all.size).toBe(1);
-    expect(all.docs[0].data().language).toBe('de');
+    expect(all.docs[0].data().language).toBe('en');
   });
 
   it('a phone that changes hands moves to the new account', async () => {

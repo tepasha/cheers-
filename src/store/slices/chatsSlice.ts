@@ -80,11 +80,11 @@ const chatsSlice = createSlice({
       action: PayloadAction<{
         myId: string;
         openChatId: string | null;
-        chats: Array<{ thread: ChatThread; lastSenderId?: string }>;
+        chats: Array<{ thread: ChatThread; lastSenderId?: string; peer?: { name: string; avatar: string } }>;
       }>
     ) {
       const { myId, openChatId, chats } = action.payload;
-      chats.forEach(({ thread, lastSenderId }) => {
+      chats.forEach(({ thread, lastSenderId, peer }) => {
         if (state.hiddenIds.includes(thread.id)) return;
 
         const existing = state.threads.find((t) => t.id === thread.id);
@@ -95,6 +95,10 @@ const chatsSlice = createSlice({
         }
 
         existing.memberIds = thread.memberIds;
+        // A direct chat shows the partner's current name: they may have renamed themselves since it was opened
+        if (!thread.isGroup && peer && (existing.buddy.name !== peer.name || (peer.avatar && existing.buddy.avatar !== peer.avatar))) {
+          existing.buddy = { ...existing.buddy, name: peer.name, avatar: peer.avatar || existing.buddy.avatar };
+        }
         if (thread.isGroup) {
           existing.groupName = thread.groupName;
           existing.groupTopic = thread.groupTopic;

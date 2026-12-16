@@ -6,7 +6,7 @@
  * name and a generic line ("New message"), never the text of the message.
  */
 
-export type Language = 'uk' | 'en' | 'pl' | 'de';
+export type Language = 'uk' | 'en';
 
 export interface Device {
   id: string;
@@ -88,25 +88,9 @@ const TEXT: Record<Language, Record<string, string>> = {
     proposal_response: 'Replied to the meetup proposal',
     someone: 'Someone',
   },
-  pl: {
-    text: 'Nowa wiadomość',
-    cheers: 'Wznosi za Ciebie toast 🥂',
-    audio: 'Wiadomość głosowa',
-    location_proposal: 'Proponuje spotkanie 📍',
-    proposal_response: 'Odpowiedział(a) na propozycję spotkania',
-    someone: 'Ktoś',
-  },
-  de: {
-    text: 'Neue Nachricht',
-    cheers: 'Hat mit dir angestoßen 🥂',
-    audio: 'Sprachnachricht',
-    location_proposal: 'Schlägt ein Treffen vor 📍',
-    proposal_response: 'Hat auf den Treffen-Vorschlag geantwortet',
-    someone: 'Jemand',
-  },
 };
 
-const safeLanguage = (l: string | undefined): Language => (l === 'en' || l === 'pl' || l === 'de' ? l : 'uk');
+const safeLanguage = (l: string | undefined): Language => (l === 'en' ? l : 'uk');
 
 const clean = (value: string | undefined, max = NAME_MAX): string => (value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 

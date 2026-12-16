@@ -117,6 +117,7 @@ describe('deleting the account', () => {
 
   it('no network reads as such', () => {
     expect(describeAuthError({ code: 'functions/unavailable' })).toBe('Немає зв’язку з мережею');
+    expect(describeAuthError({ code: 'ERR_REQUEST_UNKNOWN' })).toMatch(/Apple ID/);
   });
 });
 

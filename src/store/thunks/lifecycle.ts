@@ -5,6 +5,8 @@ import { archivedMeetupsPruned } from '../slices/meetupsSlice';
 import { endedTableAcknowledged, endedTablesNoticed } from '../slices/uiSlice';
 import { isHangoutExpired } from '../../logic/lifecycle';
 import { firestoreSyncService } from '../../services/firestoreSyncService';
+import { notifyTableSeat } from './notifications';
+import { trFor } from './lang';
 
 /** Tables that ended while this person was part of them (hosted or took a seat): they get the "ended" modal */
 const endedAmongMine = (items: HangoutAlert[], myId: string, now: number): HangoutAlert[] =>
@@ -18,10 +20,33 @@ export const syncHangouts =
     const now = Date.now();
     const arrived = new Set(incoming.map((h) => h.id));
     const gone = state.hangouts.items.filter((h) => !arrived.has(h.id));
-    const ended = endedAmongMine(gone, state.auth.user.id, now);
+    const myId = state.auth.user.id;
+    const ended = endedAmongMine(gone, myId, now);
     if (ended.length > 0) dispatch(endedTablesNoticed(ended));
+    const guests = newGuestsAtMyTables(state.hangouts.items, incoming, myId);
     dispatch(hangoutsSynced(incoming));
+    // Only tables already on screen are compared, so a cold start or the first snapshot announces nobody
+    const tr = trFor(getState);
+    for (const { table, guestId } of guests) {
+      const known = state.buddies.items.find((b) => b.id === guestId);
+      dispatch(notifyTableSeat({
+        venueName: table.barName,
+        guestName: known?.name || tr('Гість'),
+        guestAvatar: known?.avatar,
+        hangoutId: table.id,
+      }));
+    }
   };
+
+/** People who took a seat at one of my tables since the previous snapshot */
+const newGuestsAtMyTables = (previous: HangoutAlert[], incoming: HangoutAlert[], myId: string) => {
+  const before = new Map(previous.map((h) => [h.id, new Set(h.joinedUsers ?? [])]));
+  return incoming.flatMap((table) => {
+    const seen = table.userId === myId ? before.get(table.id) : undefined;
+    if (!seen) return [];
+    return (table.joinedUsers ?? []).filter((id) => id !== myId && !seen.has(id)).map((guestId) => ({ table, guestId }));
+  });
+};
 
 /** Timer-driven cleanup of what is on screen (the quiet-feed case, where no snapshot arrives) */
 export const pruneExpiredContent =

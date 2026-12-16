@@ -39,6 +39,7 @@ vi.mock('@/services/firestoreSyncService', () => ({
     touchPresence: vi.fn().mockResolvedValue(undefined),
     getBlocks: vi.fn().mockResolvedValue([]),
     getUserFavorites: vi.fn().mockResolvedValue([]),
+    getUserGamification: vi.fn().mockResolvedValue(null),
     getUserProfile: vi.fn().mockResolvedValue(null),
     getPrivateProfile: vi.fn().mockResolvedValue(null),
     savePrivateProfile: vi.fn().mockResolvedValue(undefined),

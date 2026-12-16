@@ -34,6 +34,7 @@ vi.mock('@/services/firestoreSyncService', () => ({
     syncFriend: vi.fn().mockResolvedValue(undefined),
     removeFriendFromFirestore: vi.fn().mockResolvedValue(undefined),
     syncGamification: vi.fn().mockResolvedValue(undefined),
+    getUserGamification: vi.fn().mockResolvedValue(null),
     publishHangout: vi.fn().mockResolvedValue(undefined),
     joinLiveHangout: vi.fn().mockResolvedValue(undefined),
     closeLiveHangout: vi.fn().mockResolvedValue(undefined),
@@ -43,8 +44,9 @@ vi.mock('@/services/firestoreSyncService', () => ({
 }));
 
 import auth, { loggedIn } from '@/store/slices/authSlice';
-import settings, { pushSettingsUpdated } from '@/store/slices/settingsSlice';
-import location from '@/store/slices/locationSlice';
+import settings, { languageAutoDetected, pushSettingsUpdated } from '@/store/slices/settingsSlice';
+import location, { locationUpdated } from '@/store/slices/locationSlice';
+import { INITIAL_USER_LOCATION } from '@/services/geoService';
 import buddies from '@/store/slices/buddiesSlice';
 import hangouts, { hangoutPublished } from '@/store/slices/hangoutsSlice';
 import chats, { groupChatCreated } from '@/store/slices/chatsSlice';
@@ -66,7 +68,8 @@ import { dismissBanner, pushNotification } from '@/store/thunks/notifications';
 import { blockUser, submitReport, syncBlocksFromCloud, triggerSosAlert, unblockUser } from '@/store/thunks/safety';
 import { cancelMeetup, createMeetup, joinMeetup, inviteToMeetup, leaveMeetup } from '@/store/thunks/meetups';
 import { deleteAccount, enforceSessionExpiry, handleFirebaseUser, logout, refreshEmailVerification, touchSession } from '@/store/thunks/auth';
-import { recordCheckIn } from '@/store/thunks/gamification';
+import { recordCheckIn, restoreGamificationFromCloud } from '@/store/thunks/gamification';
+import { syncHangouts } from '@/store/thunks/lifecycle';
 import { saveFavoriteVenue, removeFavoriteVenue } from '@/store/thunks/favorites';
 import { selectGamification } from '@/store/selectors';
 import { BuddyProfile, ChatThread, HangoutAlert, Message } from '@/types';
@@ -78,6 +81,9 @@ const rootReducer = combineReducers({ outbox, auth, settings, location, buddies,
 
 function makeStore() {
   const store = configureStore({ reducer: rootReducer });
+  // A phone in Kyiv: the UI is Ukrainian, as the expectations below are written
+  store.dispatch(locationUpdated({ ...INITIAL_USER_LOCATION, lat: 50.4635, lng: 30.518, locationName: 'Київ, Поділ (Контрактова площа)' }));
+  store.dispatch(languageAutoDetected({ lang: 'uk', hint: 'geo' }));
   store.dispatch(loggedIn(createUser({ id: 'me', email: 'me@b.co', name: 'Me', emailVerified: true })));
   return store;
 }
@@ -263,13 +269,28 @@ describe('friend thunks', () => {
     await vi.waitFor(() => expect(sync.syncFriend).toHaveBeenCalledTimes(1));
   });
 
-  it('toggles friendship off without granting XP again', async () => {
+  it('toggles friendship off and takes the friend XP back, so re-adding cannot farm it', async () => {
     const s = makeStore();
     expect(run<boolean>(s, toggleFriend(buddy('a')))).toBe(true);
     expect(run<boolean>(s, toggleFriend(buddy('a')))).toBe(false);
     expect(st(s).friends.ids).toEqual([]);
-    expect(selectGamification(st(s)).xp).toBe(50);
+    expect(selectGamification(st(s)).xp).toBe(0);
+    for (let i = 0; i < 3; i++) { run(s, toggleFriend(buddy('a'))); run(s, toggleFriend(buddy('a'))); }
+    expect(selectGamification(st(s)).xp).toBe(0);
     await vi.waitFor(() => expect(sync.removeFriendFromFirestore).toHaveBeenCalledWith('me', 'a'));
+  });
+});
+
+describe('gamification restore', () => {
+  it('takes the cloud XP on a fresh device, but never lowers progress the device already has', async () => {
+    const s = makeStore();
+    vi.mocked(sync.getUserGamification).mockResolvedValueOnce({ xp: 150, level: 2, totalMeetups: 1, achievements: ['first_toast'], checkIns: [] });
+    await run<Promise<void>>(s, restoreGamificationFromCloud());
+    expect(selectGamification(st(s))).toMatchObject({ xp: 150, level: 2, achievements: ['first_toast'] });
+
+    vi.mocked(sync.getUserGamification).mockResolvedValueOnce({ xp: 40, level: 1, totalMeetups: 0, achievements: [], checkIns: [] });
+    await run<Promise<void>>(s, restoreGamificationFromCloud());
+    expect(selectGamification(st(s)).xp).toBe(150);
   });
 });
 
@@ -296,8 +317,28 @@ describe('hangout thunks', () => {
 
     expect(st(s).hangouts.items[0].participantsCount).toBe(2);
     expect(st(s).hangouts.items[0].joinedUsers).toContain('me');
+    const xp = selectGamification(st(s)).xp;
+    expect(xp).toBeGreaterThanOrEqual(80); // the XP table promises +80 for taking a seat (plus any achievement it unlocks)
+    expect(selectGamification(st(s)).checkIns.map((c) => c.type)).toEqual(['hangout_join']);
+    await run<Promise<void>>(s, joinHangout('h1'));
+    expect(selectGamification(st(s)).xp).toBe(xp); // the same table never pays twice
     expect(st(s).notifications.items[0].hangoutId).toBe('h1');
     expect(sync.joinLiveHangout).toHaveBeenCalledWith('h1', 'me');
+  });
+
+  it('tells the host when someone takes a seat, but not on the first snapshot or for other tables', () => {
+    const s = makeStore();
+    const mine = { ...hangout, id: 'mine', userId: 'me', joinedUsers: ['me', 'early'] };
+    const theirs = { ...hangout, id: 'theirs', joinedUsers: ['host'] };
+    run(s, syncHangouts([mine, theirs]));
+    expect(st(s).notifications.items).toHaveLength(0);
+
+    run(s, syncHangouts([{ ...mine, joinedUsers: ['me', 'early', 'guest'] }, { ...theirs, joinedUsers: ['host', 'x'] }]));
+    expect(st(s).notifications.items).toHaveLength(1);
+    expect(st(s).notifications.items[0]).toMatchObject({ type: 'table_seat', hangoutId: 'mine', buddyName: 'Гість' });
+
+    run(s, syncHangouts([{ ...mine, joinedUsers: ['me', 'early', 'guest'] }, theirs]));
+    expect(st(s).notifications.items).toHaveLength(1);
   });
 
   it('closes a hangout locally and in the cloud', async () => {
@@ -424,6 +465,17 @@ describe('meetup thunks', () => {
 
     run(s, leaveMeetup(m.id));
     await vi.waitFor(() => expect(sync.setMeetupParticipation).toHaveBeenLastCalledWith(m.id, 'guest1', null));
+  });
+
+  it('takes the meetup XP back on cancel, once, so create + cancel cannot farm levels', () => {
+    const s = makeStore();
+    const m = create(s, 6);
+    expect(selectGamification(st(s)).xp).toBe(75);
+    run(s, cancelMeetup(m.id));
+    expect(st(s).meetups.items[0].status).toBe('cancelled');
+    expect(selectGamification(st(s)).xp).toBe(0);
+    run(s, cancelMeetup(m.id));
+    expect(selectGamification(st(s)).xp).toBe(0);
   });
 
   it('keeps invites and cancellation host-only', () => {
@@ -634,19 +686,20 @@ describe('thunk text follows the UI language', () => {
 
   it('switching language changes the next notification, not the stored ones', () => {
     const s = makeStore();
-    s.dispatch(languageChosen('de'));
+    s.dispatch(languageChosen('en'));
     run(s, addFriend(buddy('a')));
-    s.dispatch(languageChosen('pl'));
+    s.dispatch(languageChosen('uk'));
     run(s, blockUser('bad', 'Bad'));
     const [latest, earlier] = st(s).notifications.items;
-    expect(latest.title).toBe('🚫 Użytkownik zablokowany');
-    expect(earlier.title).toBe('🤝 Buddy a ist jetzt dein Freund!');
+    expect(latest.title).toBe('🚫 Користувача заблоковано');
+    expect(earlier.title).toBe('🤝 Buddy a is now your friend!');
   });
 
-  it('falls back to Ukrainian by default', () => {
-    const s = makeStore();
+  it('speaks English when the position is unknown', () => {
+    const s = configureStore({ reducer: rootReducer });
+    s.dispatch(loggedIn(createUser({ id: 'me', email: 'me@b.co', name: 'Me', emailVerified: true })));
     run(s, addFriend(buddy('a')));
-    expect(st(s).notifications.items[0].title).toBe('🤝 Buddy a тепер у друзях!');
+    expect(st(s as never).notifications.items[0].title).toBe('🤝 Buddy a is now your friend!');
   });
 });
 

@@ -13,15 +13,15 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.budmo.app",
+      "bundleIdentifier": "cheers.app",
       "buildNumber": "1",
       "usesAppleSignIn": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Будьмо! потребує доступу до гео-локації для пошуку найближчих барів, компанії на радарі та безпечного виявлення санкційних зон."
+        "NSLocationWhenInUseUsageDescription": "Cheers! uses your location while the app is open to show people and tables nearby. Others only see an approximate area, and only if you turn it on."
       }
     },
     "android": {
-      "package": "com.budmo.app",
+      "package": "cheers.app",
       "allowBackup": false,
       "versionCode": 1,
       "adaptiveIcon": {
@@ -62,7 +62,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Дозволити Будьмо! використовувати гео-позицію для пошуку компанії поблизу."
+          "locationWhenInUsePermission": "Cheers! uses your location while the app is open to show people and tables nearby. Others only see an approximate area, and only if you turn it on."
         }
       ],
       "expo-font",
@@ -81,6 +81,13 @@
         "projectId": "2f273810-1fe3-4c2e-91d6-d6bc6e3d7738"
       }
     },
-    "owner": "tepasha"
+    "owner": "tepasha",
+    "locales": {
+      "uk": "./locales/uk.json",
+      "en": "./locales/en.json"
+    }
+  },
+  "react-native-google-mobile-ads": {
+    "delay_app_measurement_init": true
   }
 }

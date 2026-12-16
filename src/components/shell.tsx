@@ -17,9 +17,10 @@ export const OfflineBanner = () => {
   const tr = useTr();
   const dispatch = useAppDispatch();
   const isOnline = useAppSelector(selectIsOnline);
-  const pending = useAppSelector((s) => s.outbox.jobs.length);
+  // A write in flight is normal (every launch saves the profile); warn only once one failed and waits for a retry
+  const stuck = useAppSelector((s) => s.outbox.jobs.some((j) => j.status === 'failed' || (j.status === 'queued' && j.attempts > 0)));
   const failed = useAppSelector((s) => s.outbox.jobs.some((j) => j.status === 'failed'));
-  if (isOnline && !pending) return null;
+  if (isOnline && !stuck) return null;
   return (
     <View style={styles.offline} accessibilityRole="alert">
       <Icon name="wifi-off" size={14} color={colors.amberSoft} />

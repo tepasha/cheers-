@@ -12,9 +12,8 @@ import { GamificationCard } from '../components/GamificationCard';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectLocation, selectSettings, selectUser } from '../store/selectors';
 import { profileUpdated } from '../store/slices/authSlice';
-import { batterySaverSet, languageChosen, pushSettingsUpdated, ruBlockSimulationSet, locationSharingSet } from '../store/slices/settingsSlice';
+import { batterySaverSet, languageChosen, pushSettingsUpdated, locationSharingSet } from '../store/slices/settingsSlice';
 import { locationUpdated } from '../store/slices/locationSlice';
-import { removeFavoriteVenue } from '../store/thunks/favorites';
 import { deleteAccount, logout } from '../store/thunks/auth';
 import { CANCELLED, describeAuthError, authService } from '../services/authService';
 import { firestoreSyncService } from '../services/firestoreSyncService';
@@ -30,7 +29,7 @@ import { isoToDateInput, parseBirthDateInput } from '../logic/dateInput';
 import { useT } from '../hooks/useT';
 import { useTr } from '../hooks/useT';
 import { ph } from '../services/i18nService';
-import { DRINK_METADATA, MOOD_METADATA, PAYMENT_METADATA } from '../data/mockData';
+import { DRINK_METADATA, MOOD_METADATA, PAYMENT_METADATA } from '../data/metadata';
 import type { DrinkType, MoodType, PaymentEtiquette } from '../types';
 import { captureSession } from '../store/sessionGuard';
 import { store } from '../store';
@@ -52,7 +51,6 @@ export const ProfileScreen = () => {
   const user = useAppSelector(selectUser);
   const settings = useAppSelector(selectSettings);
   const location = useAppSelector(selectLocation);
-  const favorites = useAppSelector((s) => s.favorites.items);
   // Google's consent rules (EEA/UK) require a way to change the ad consent choice later
   const adsPrivacyOptions = useSyncExternalStore(adsService.subscribe, adsService.getState).privacyOptionsRequired;
   const blockedCount = useAppSelector((s) => s.safety.blockedUsers.length);
@@ -159,25 +157,6 @@ export const ProfileScreen = () => {
           <SettingRow title={tr('Системні сповіщення')} subtitle={tr('Показувати у шторці пристрою')} value={settings.push.webPushEnabled} onChange={toggleSystemNotifications} />
         </Card>
 
-        <SectionTitle>{tr('Улюблені заклади ({count})', { count: favorites.length })}</SectionTitle>
-        {favorites.length === 0 ? (
-          <Text style={typography.small}>{tr('Додавай заклади в улюблені на мапі — вони з’являться тут.')}</Text>
-        ) : (
-          <View style={{ gap: spacing.sm }}>
-            {favorites.map((f) => (
-              <Card key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={typography.body}>{f.name}</Text>
-                  <Text style={typography.tiny}>
-                    {f.area} • {f.category}
-                  </Text>
-                </View>
-                <IconButton icon="trash-2" label={tr('Прибрати {name}', { name: f.name })} color={colors.textDim} onPress={() => dispatch(removeFavoriteVenue(f.id))} />
-              </Card>
-            ))}
-          </View>
-        )}
-
         <SectionTitle>{tr('Безпека')}</SectionTitle>
         <Button label={tr('Заблоковані користувачі ({blockedCount})', { blockedCount })} icon="shield-off" variant="secondary" onPress={() => navigation.navigate('BlockedUsers')} />
 
@@ -194,19 +173,6 @@ export const ProfileScreen = () => {
           <Button label={tr('Ліцензії зображень')} icon="file-text" small variant="secondary" onPress={() => setLicensesVisible(true)} />
         </View>
 
-        {__DEV__ && (
-          <>
-            <SectionTitle>{tr('Тестування (лише в розробці)')}</SectionTitle>
-            <Card>
-              <SettingRow
-                title={tr('Симуляція гео-блокування РФ')}
-                subtitle={tr('Показує екран блокування (для перевірки)')}
-                value={settings.simulateRuBlock}
-                onChange={(v) => dispatch(ruBlockSimulationSet(v))}
-              />
-            </Card>
-          </>
-        )}
 
         <Button label={tr('Вийти')} icon="log-out" variant="danger" onPress={confirmLogout} style={{ marginTop: spacing.xl }} />
         <Button label={tr('Видалити акаунт')} icon="trash-2" variant="ghost" small onPress={() => setDeleting(true)} style={{ marginTop: spacing.sm }} />
