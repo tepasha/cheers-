@@ -136,7 +136,7 @@ jobs:
             echo "::error::build_id is required for Android: use the production build that passed internal testing (not 'latest', which could be a preview APK)"
             exit 1
           fi
-          if [ "$ANDROID_TARGET" = "production" ] && { ! echo "$ROLLOUT" | grep -qE '^(0(\.[0-9]+)?|1(\.0+)?)$' || ! awk -v r="$ROLLOUT" 'BEGIN { exit !(r > 0) }'; } then
+          if [ "$ANDROID_TARGET" = "production" ] && { ! echo "$ROLLOUT" | grep -qE '^(0(\.[0-9]+)?|1(\.0+)?)$' || ! awk -v r="$ROLLOUT" 'BEGIN { exit !(r > 0) }'; }; then
             echo "::error::rollout must be a fraction above 0 and at most 1 (0.1, 0.5, 1)"
             exit 1
           fi
