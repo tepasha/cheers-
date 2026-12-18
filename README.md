@@ -158,7 +158,7 @@ npx eas-cli build --platform android --profile preview
 
 * **push у `stage`** ([preview.yml](.github/workflows/preview.yml)): CI → Android preview APK → OTA у канал `preview`, лише expo.dev, бекенд не деплоїться (staging вручну через `deploy-backend.yml`). Посилання на встановлення є в підсумку Android job. Push у `main` запускає тільки CI. [Як почати тестування](docs/expo-testing.md).
 * **кнопка Run workflow → Production release (manual)** ([release.yml](.github/workflows/release.yml)): CI → перевірка версій, коміту в `main`, `STORE_RELEASES=true`, ключів сторів і EAS `production` → **production-бекенд** (після схвалення Environment `production`) → Android у Play internal, iOS у TestFlight. Push і створення тегу не запускають production-реліз.
-* **promote** ([promote.yml](.github/workflows/promote.yml), вручну, схвалення `store-release`): Android з internal у production зі staged rollout, iOS: листинг; бекенд не змінює.
+* **promote** ([promote.yml](.github/workflows/promote.yml), вручну, схвалення `store-release`): Android з internal у closed і після підтвердження тестування та доступу Google — у production зі staged rollout, iOS: листинг; бекенд не змінює.
 * **OTA у production** ([ota.yml](.github/workflows/ota.yml), вручну): лише JS і ресурси. Runtime version = нативний fingerprint, тож оновлення доходить тільки до збірок з тим самим нативним кодом; без такої production-збірки для кожної платформи workflow не публікує.
 * Усе, що веде в production, запускається лише кнопкою Run workflow з `main` або тегу на коміті з `main` і лише після повного CI. Спільна перевірка відхиляє автоматичні події навіть у reusable workflow.
 
@@ -166,9 +166,11 @@ npx eas-cli build --platform android --profile preview
 
 Кожна iOS-збірка в CI (`build-ios.yml`) потребує ключа App Store Connect API: секрети `APP_STORE_CONNECT_API_KEY_BASE64`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` і **змінна репозиторію** (Settings → Secrets and variables → Actions → Variables) `APPLE_TEAM_ID`; без будь-якого з них job зупиняється до старту хмарної збірки. Для відправки в TestFlight потрібна ще змінна `ASC_APP_ID` (числовий Apple ID застосунку з App Store Connect); без неї production-збірка створюється, але в TestFlight не відправляється. У `eas.json` цих значень немає навмисно: `eas.json` входить у fingerprint (runtime version), тож workflow дописує їх лише в окремому кроці `eas submit` після збірки, і OTA-оновлення з чистого checkout збігаються зі збіркою в сторі. Для ручного `eas submit` EAS запитає їх інтерактивно.
 
-Android: tag-реліз відправляє production AAB у Play **internal** track (окремим кроком `eas submit` після збірки), для цього потрібен секрет `GOOGLE_SERVICE_ACCOUNT_BASE64` (без нього job зупиняється до старту хмарної збірки; preview-збірки в Play не йдуть ніколи). Далі [promote.yml](.github/workflows/promote.yml) з `build_id` цієї збірки переводить той самий versionCode з internal у production через Play Developer API ([scripts/play-promote.mjs](scripts/play-promote.mjs)), нічого не завантажуючи вдруге: `rollout` 0.1 → 0.5 → 1.
+Android: tag-реліз відправляє production AAB у Play **internal** track (окремим кроком `eas submit` після збірки), для цього потрібен секрет `GOOGLE_SERVICE_ACCOUNT_BASE64` (без нього job зупиняється до старту хмарної збірки; preview-збірки в Play не йдуть ніколи). Далі [promote.yml](.github/workflows/promote.yml) з `build_id` цієї збірки переводить той самий versionCode з internal у closed, а після схвалення Google — у production через Play Developer API ([scripts/play-promote.mjs](scripts/play-promote.mjs)), нічого не завантажуючи вдруге: `rollout` 0.1 → 0.5 → 1.
 
 Workflow збірок нічого не публікує у GitHub Releases і не друкує повний результат `eas build`: він містить посилання на артефакти. У підсумку job лишаються лише id, статус і посилання на сторінку збірки в EAS.
+
+**Google Play Closed Testing (12/14):** автоматизовано переміщення AAB з internal у закритий трек через `promote.yml` (`android_target=closed`), без повторного upload. Реальні тестувальники та підтвердження доступу Google — у Play Console; після схвалення `android_target=production` + `closed_testing_confirmed=true`. [Інструкція](DEPLOY.md#google-play-closed-testing-1214).
 
 #### Push-сповіщення про повідомлення
 
