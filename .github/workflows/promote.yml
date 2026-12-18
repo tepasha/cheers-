@@ -1,10 +1,9 @@
-name: 📣 Promote to production (stores)
+name: 📣 Google Play Closed Testing / Promote (stores)
 
 # Takes an already tested build out to real users. Always started by hand and held by the GitHub Environment
 # `store-release` (add required reviewers in Settings → Environments).
-#   Android  moves the chosen EAS build, which the tag release already put on the Google Play internal track, to
-#            production with a staged rollout. Run it again with the same build_id to raise the rollout
-#            (0.1 → 0.5) and with 1 to complete it. Nothing is uploaded again (see the step below).
+#   Android copies an existing internal release to Closed Testing, or promotes a completed closed release
+#            after the operator verifies the 12/14 requirement and production access in Play Console.
 #   iOS      pushes the store listing (store.config.json). EAS cannot press "Submit for Review": do that in
 #            App Store Connect once the TestFlight build is verified.
 # Runs only from main or a release tag on main, after the full CI, and an Android build is promoted only if EAS
@@ -20,12 +19,22 @@ on:
         options:
           - android
           - ios
+      android_target:
+        description: 'Android: Closed Testing або Production (після схвалення Google)'
+        type: choice
+        options: [closed, production]
+        default: closed
+        required: true
+      closed_testing_confirmed:
+        description: 'Production: підтверджую тестування цієї версії та доступ до Production у Play Console'
+        type: boolean
+        default: false
       build_id:
-        description: 'Android: id збірки EAS (production AAB, яка вже пройшла internal-тест)'
+        description: 'Android: id збірки EAS (production AAB, яка вже пройшла відповідний тест)'
         required: false
         type: string
       rollout:
-        description: 'Android: частка користувачів (0.1 → 0.5 → 1; 1 = 100%, завершити розгортання)'
+        description: 'Android production: частка користувачів (0.1 → 0.5 → 1; 1 = 100%, завершити розгортання)'
         required: true
         default: '0.1'
         type: string
@@ -74,6 +83,9 @@ jobs:
       PLATFORM: ${{ inputs.platform }}
       BUILD_ID: ${{ inputs.build_id }}
       ROLLOUT: ${{ inputs.rollout }}
+      ANDROID_TARGET: ${{ inputs.android_target }}
+      CLOSED_CONFIRMED: ${{ inputs.closed_testing_confirmed }}
+      CLOSED_TRACK: ${{ vars.PLAY_CLOSED_TRACK || 'alpha' }}
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -109,23 +121,22 @@ jobs:
           fi
           eas env:exec production "node scripts/release-check.mjs $checks" --non-interactive
 
-      # Google Play refuses a second upload of a version code it already has, and `eas submit` always uploads, so the
-      # build the tag release sent to the internal track cannot reach production through EAS Submit. Instead the
-      # existing versionCode is moved with the Play Developer API (scripts/play-promote.mjs: edits → tracks.update →
-      # commit): the first run copies the internal release to production at the given fraction, later runs with the
-      # same build_id raise it, and 1 completes it. The versionCode, the package and the build's kind come from EAS,
-      # so a preview APK or an unfinished build is refused before Play is touched.
-      - name: 🤖 Google Play internal → production (staged rollout)
+      # Promote the existing versionCode using the Play API, never upload the same AAB twice.
+      - name: 🤖 Google Play Closed Testing / Production
         if: env.PLATFORM == 'android'
         env:
           GOOGLE_SERVICE_ACCOUNT_BASE64: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_BASE64 }}
           KEY_DIR: ${{ runner.temp }}/play
         run: |
+          if [ "$ANDROID_TARGET" = "production" ] && [ "$CLOSED_CONFIRMED" != "true" ]; then
+            echo "::error::Confirm successful closed testing of this build and production access in Play Console before promoting."
+            exit 1
+          fi
           if [ -z "$BUILD_ID" ]; then
             echo "::error::build_id is required for Android: use the production build that passed internal testing (not 'latest', which could be a preview APK)"
             exit 1
           fi
-          if ! echo "$ROLLOUT" | grep -qE '^(0(\.[0-9]+)?|1(\.0+)?)$' || ! awk -v r="$ROLLOUT" 'BEGIN { exit !(r > 0) }'; then
+          if [ "$ANDROID_TARGET" = "production" ] && { ! echo "$ROLLOUT" | grep -qE '^(0(\.[0-9]+)?|1(\.0+)?)$' || ! awk -v r="$ROLLOUT" 'BEGIN { exit !(r > 0) }'; }; then
             echo "::error::rollout must be a fraction above 0 and at most 1 (0.1, 0.5, 1)"
             exit 1
           fi
@@ -155,6 +166,11 @@ jobs:
             echo "::error::EAS did not report the versionCode or the package of build $BUILD_ID"
             exit 1
           fi
+          EXPECTED_PACKAGE="$(node -p 'require("./app.json").expo.android.package')"
+          if [ "$PACKAGE" != "$EXPECTED_PACKAGE" ]; then
+            echo "::error::Build package differs from this app"
+            exit 1
+          fi
           # The build must come from a commit on main: release tags and manual production builds are only made from
           # there (after CI), so a build from any other branch never reaches every user, whatever its profile says.
           COMMIT="$(jq -r '.gitCommitHash // empty' "$RUNNER_TEMP/build.json")"
@@ -164,17 +180,22 @@ jobs:
           fi
           node scripts/release-check.mjs --on-main "$COMMIT"
 
-          node scripts/play-promote.mjs --package "$PACKAGE" --version-code "$VERSION_CODE" --rollout "$ROLLOUT" \
-            --key "$KEY_DIR/service-account.json"
-          {
-            echo "### 🤖 Google Play production"
-            echo "- $PACKAGE, versionCode $VERSION_CODE (збірка \`$BUILD_ID\`, коміт \`${COMMIT:0:12}\`): rollout $ROLLOUT"
-          } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$ROLLOUT" = "1" ] || echo "$ROLLOUT" | grep -qE '^1\.0+$'; then
-            echo "::notice::versionCode $VERSION_CODE is rolled out to 100% of production."
-          else
-            echo "::notice::versionCode $VERSION_CODE is live for a fraction $ROLLOUT of production users. Run this workflow again with the same build_id and a larger rollout (1 = 100%) to widen it; halt it in Play Console if needed."
+          args=(--package "$PACKAGE" --version-code "$VERSION_CODE" --target "$ANDROID_TARGET" --closed-track "$CLOSED_TRACK" --key "$KEY_DIR/service-account.json")
+          if [ "$ANDROID_TARGET" = "production" ]; then
+            args+=(--rollout "$ROLLOUT" --confirmed)
           fi
+          node scripts/play-promote.mjs "${args[@]}"
+          {
+            echo "### 🤖 Google Play: $ANDROID_TARGET"
+            echo "- $PACKAGE, versionCode $VERSION_CODE (EAS build $BUILD_ID)"
+            if [ "$ANDROID_TARGET" = "closed" ]; then
+              echo "- Closed track: $CLOSED_TRACK"
+              echo "- [Play Console](https://play.google.com/console): verify the release is available, distribute the opt-in link to real testers and monitor 12 testers / 14 consecutive days."
+              echo "- The API cannot certify this eligibility; apply for production access in Play Console after completion."
+            else
+              echo "- Rollout: $ROLLOUT"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # `eas metadata:push --non-interactive` authenticates only with an App Store Connect API key taken from
       # EXPO_ASC_API_KEY_PATH / EXPO_ASC_KEY_ID / EXPO_ASC_ISSUER_ID, from the submit profile, or from the EAS

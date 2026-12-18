@@ -51,6 +51,9 @@ jobs:
       - name: 🧪 Run Unit Test Suite (Vitest)
         run: npm test
 
+      - name: 🧪 Google Play closed release gates
+        run: node --test scripts/play-closed.test.mjs
+
       - name: 📦 Verify the Metro bundle builds (Android)
         run: npx expo export --platform android --output-dir "$RUNNER_TEMP/export"
         env:
