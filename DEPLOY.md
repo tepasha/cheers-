@@ -42,7 +42,7 @@ push у stage (preview.yml), лише expo.dev
   → паралельно: Android AAB → Play internal track, iOS → TestFlight
 
 вручну promote.yml (чекає схвалення Environment `store-release`; backend НЕ чіпає)
-  Android: та сама збірка з internal → production, staged rollout 0.1 → 0.5 → 1 (нічого не завантажує вдруге)
+  Android: та сама збірка з internal → closed → production, staged rollout 0.1 → 0.5 → 1 (нічого не завантажує вдруге)
   iOS:     eas metadata:push (store.config.json); «Submit for Review» тиснете в App Store Connect
 
 вручну ota.yml, канал production  → CI → схвалення `production` → EAS Update (лише JS і ресурси)
@@ -111,11 +111,22 @@ npx eas-cli build --platform android --profile preview
 2. GitHub → Actions → **Production release (manual)** → **Run workflow**, оберіть `main`. За потреби спочатку створіть тег `vX.Y.Z` на коміті в `main` та виберіть його при ручному запуску; сам push тегу не запускає реліз. Локальна перевірка версії тегу: `node scripts/release-check.mjs --tag vX.Y.Z --project`.
 3. `release.yml`: CI → verify → **схваліть `production`** (це деплой правил і functions у бойовий проєкт) → збірки й відправка в Play internal і TestFlight. Id збірок є в підсумку job.
 4. Якщо збірка чи відправка впала вже після деплою бекенду, зупиніть публікацію й перевірте сумісність активних клієнтів. Цей перший реліз змінює контракт rules; старі dev клієнти не підтримуються. Після усунення причини повторіть невдалий job. Для наступних публічних релізів план сумісності та відкату потрібен до деплою.
-5. Перевірте збірки в internal testing і TestFlight, далі promote.
+5. Перевірте збірки в internal testing і TestFlight. Android: пройдіть закрите тестування за розділом нижче, далі promote.
+
+### Google Play Closed Testing (12/14)
+
+Для нового особистого акаунта Google Play Console, створеного після 13.11.2023, перший production доступ вимагає щонайменше 12 справжніх тестувальників, які безперервно залишаються учасниками закритого тесту 14 днів. [Офіційні вимоги](https://support.google.com/googleplay/android-developer/answer/14151465).
+
+1. У Play Console → Testing → Closed testing один раз створіть/налаштуйте трек (типово `alpha`), країни, групу або список email реальних учасників. У GitHub → Settings → Actions → Variables задайте `PLAY_CLOSED_TRACK` = точний API ID цього треку, якщо він не `alpha`. Не вибирайте internal, beta або production. Сервісний акаунт `GOOGLE_SERVICE_ACCOUNT_BASE64` має право випускати збірки в тестові треки.
+2. Отримайте production AAB на internal track із `release.yml` (перший AAB завантажте вручну, якщо API не приймає перший реліз). Перевірте встановлення та core flow. Це store AAB, не preview APK; він використовує production backend.
+3. GitHub Actions → **Google Play Closed Testing / Promote (stores)** → Run workflow із main: platform = android, android_target = closed, build_id = точний EAS ID збірки. Workflow пройде CI та схвалення `store-release`, перевірить коміт, package, versionCode, трек і скопіює існуючий AAB з internal у closed без повторного upload. Повторний запуск тієї самої версії нічого не змінює; стару версію поверх новішої не ставить.
+4. У Play Console перевірте, що реліз пройшов review та реально доступний учасникам; надішліть їм opt-in link. Internal testers мають вийти з internal, щоб приєднатися до closed. Рекомендовано запросити понад 12, вести реальні відгуки й моніторити лічильник Play Console. Нові виправлення: новий AAB у internal, повтор кроку 3 з новим ID. Не публікуйте неперевірені production OTA під час тесту.
+5. Коли Dashboard Play Console підтвердить необхідний строк і кількість учасників, подайте заявку на production access та дочекайтесь схвалення. API релізів не надає доказів безперервної участі або схвалення: статус completed означає стан релізу, а не виконання 12/14. Workflow не створює фіктивних тестувальників і не заявляє доступ автоматично.
+6. Після схвалення: той самий workflow, platform = android, android_target = production, build_id = протестована збірка, closed_testing_confirmed = true. Workflow перевірить, що відповідний versionCode є в завершеному closed-релізі, і тільки тоді передасть його в production через Play API. Для першого релізу оберіть rollout = 1; для оновлень — 0.1 → 0.5 → 1. Для продовження вже початого rollout не потрібно тримати ту саму версію в closed. Остаточні обмеження доступу та review контролює Google Play.
 
 ### Promote (вихід до користувачів)
 
-- **Android:** `promote.yml`, `platform: android`, `build_id` – EAS-id production-збірки з тегу, `rollout: 0.1`. Пізніше той самий `build_id` з `0.5`, потім `1` (= 100%, `completed`). Workflow бере versionCode і пакет з EAS, приймає лише завершену production store-збірку з коміту в `main` і переводить її з internal у production через Play Developer API ([scripts/play-promote.mjs](scripts/play-promote.mjs)), нічого не завантажуючи вдруге. Зменшити частку не можна: зупиняйте розгортання в Play Console (Halt). Якщо в Play увімкнено Managed publishing або коміт відхилено з «changesNotSentForReview», опублікуйте зміну в Play Console.
+- **Android:** `promote.yml`, `platform: android`, `build_id` – EAS-id production-збірки з тегу, `rollout: 0.1`. Пізніше той самий `build_id` з `0.5`, потім `1` (= 100%, `completed`). Workflow бере versionCode і пакет з EAS, приймає лише завершену production store-збірку з коміту в `main` і переводить її із closed у production після ручного підтвердження через Play Developer API ([scripts/play-promote.mjs](scripts/play-promote.mjs)), нічого не завантажуючи вдруге. Зменшити частку не можна: зупиняйте розгортання в Play Console (Halt). Якщо в Play увімкнено Managed publishing або коміт відхилено з «changesNotSentForReview», опублікуйте зміну в Play Console.
 - **iOS:** `promote.yml`, `platform: ios` заливає листинг ([store.config.json](store.config.json)) через `eas metadata:push` після перевірки `--store` (немає `REPLACE_ME`, юридичні посилання https з EAS `production`). Збірку для рев'ю, «Submit for Review» і phased release обираєте в App Store Connect: EAS цього не робить.
 
 ### OTA-оновлення
@@ -173,7 +184,7 @@ npx eas-cli build --platform android --profile preview
 | Деплой правил і functions (Workload Identity, база на середовище, production-база = `firebase.json`, автоматична cleanup policy на першому деплої, без `--force`) | зроблено | [deploy-backend.yml](.github/workflows/deploy-backend.yml) |
 | Збірки: перевірка EAS-змінних до старту (`--env`), ключі сторів перевіряються до хмарної збірки, `eas.json` до збірки не змінюється, відправка окремим кроком після збірки | зроблено | [build-android.yml](.github/workflows/build-android.yml), [build-ios.yml](.github/workflows/build-ios.yml), [app.config.ts](app.config.ts) |
 | OTA через EAS Update; runtime = fingerprint (без `extra` і версії); перед і після публікації перевірка, що є збірка каналу з тим самим runtime (production: інакше падає) | зроблено | [ota.yml](.github/workflows/ota.yml), [fingerprint.config.js](fingerprint.config.js) |
-| Promote: Play internal → production зі staged rollout без повторного завантаження; App Store: метадані | зроблено | [promote.yml](.github/workflows/promote.yml), [scripts/play-promote.mjs](scripts/play-promote.mjs) |
+| Promote: Play internal → closed → production зі staged rollout без повторного завантаження; App Store: метадані | зроблено | [promote.yml](.github/workflows/promote.yml), [scripts/play-promote.mjs](scripts/play-promote.mjs) |
 | Відкат OTA (`eas update:rollback`) | вручну, за потреби | розділ «OTA-оновлення» |
 | Листинг App Store 2 мовами (валідний за `eas metadata:lint`), вікова анкета, Review Notes | є, з `REPLACE_ME` для тестового акаунта | [store.config.json](store.config.json) |
 | Посилання на умови й політику (реєстрація, профіль), застереження про заборонений контент | зроблено | [LegalLinks.tsx](src/components/LegalLinks.tsx) |
