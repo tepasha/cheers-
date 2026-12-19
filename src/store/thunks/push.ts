@@ -1,3 +1,5 @@
+/** Реєстрація пристрою для поточного акаунта, відписка перед виходом і запити переходу в чат зі сповіщень. */
+
 import type { AppThunk } from '../hooks';
 import { pushSettingsUpdated } from '../slices/settingsSlice';
 import { chatOpenRequested } from '../slices/uiSlice';

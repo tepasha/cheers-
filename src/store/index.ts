@@ -1,3 +1,5 @@
+/** Збирає зрізи Redux і налаштовує відновлення з локального сховища. Зберігаються лише вибрані зрізи; тимчасовий UI і живі списки відновлюються окремо. */
+
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { encryptedAsyncStorage } from './keystore';
 import type { StringStorage } from './secureStorage';
@@ -63,6 +65,7 @@ const PERSISTED_SLICES: Array<keyof ReturnType<typeof rootReducer>> = [
   'outbox',
 ];
 
+/** Створює Redux і persistor; параметр storage дає тестам підмінити платформне сховище. */
 export function createAppStore(storage: StringStorage = encryptedAsyncStorage) {
   const persistedReducer = persistReducer(
     // throttle: batch rapid actions (typing bursts, GPS ticks) into one AsyncStorage write per second

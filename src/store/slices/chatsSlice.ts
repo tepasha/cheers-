@@ -1,3 +1,5 @@
+/** Локальні розмови та повідомлення: злиття знімків, оптимістичні зміни, непрочитані й відповіді на пропозиції. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { personalDataReset, identityRedacted } from '../actions';
 import { BuddyProfile, ChatParticipant, ChatThread, Message } from '../../types';

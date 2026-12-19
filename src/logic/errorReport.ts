@@ -1,3 +1,5 @@
+/** Формування текстового звіту про помилку з технічним контекстом, який користувач може скопіювати для підтримки. */
+
 /**
  * The text behind "Copy error" and the support e-mail on the Oops page. Technical details only: app version, platform,
  * where it happened and the error itself. No profile, location or message content, so the person can paste it

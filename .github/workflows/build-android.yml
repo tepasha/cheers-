@@ -1,3 +1,5 @@
+# Збирає Android у EAS після CI та перевірок дозволеного середовища й гілки.
+
 name: 🤖 Android build (reusable)
 
 # Called by release.yml (manual) and preview.yml (stage branch), or started by hand.

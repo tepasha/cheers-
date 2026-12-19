@@ -1,3 +1,5 @@
+/** Контракти маршрутів і параметрів екранів для типізованих переходів між вкладками та стеком. */
+
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 

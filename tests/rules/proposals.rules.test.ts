@@ -1,3 +1,5 @@
+/** Тести: Правила незмінності повідомлень і відповідей на пропозиції зустрічей. */
+
 import { attachBudget } from './helpers/writeBudget';
 /**
  * Meetup proposals. Messages are immutable, so an answer is its own message `resp_<proposalId>`; the rules

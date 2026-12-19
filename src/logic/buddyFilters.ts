@@ -1,3 +1,5 @@
+/** Початкові фільтри людей, підрахунок активних умов і застосування їх до локального списку профілів. */
+
 import { BuddyProfile, FilterSettings } from '../types';
 import { POPULAR_INTERESTS } from '../data/metadata';
 
@@ -12,6 +14,7 @@ export const DEFAULT_FILTERS: FilterSettings = {
   searchQuery: '',
 };
 
+/** Рахує вибрані напої, інтереси й настрої та окремі умови відстані й текстового пошуку для індикатора фільтрів. */
 export function countActiveFilters(filters: FilterSettings): number {
   let count = 0;
   if (filters.maxDistance < MAX_FILTER_DISTANCE_KM) count += 1;
@@ -20,6 +23,7 @@ export function countActiveFilters(filters: FilterSettings): number {
   return count;
 }
 
+/** Застосовує відстань, напої, настрої, ключові слова інтересів і пошук тексту; початковий масив не змінює. */
 export function filterBuddies(buddies: BuddyProfile[], filters: FilterSettings): BuddyProfile[] {
   const query = filters.searchQuery?.trim().toLowerCase() ?? '';
 

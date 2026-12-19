@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/** Просування вибраного Android-релізу в Google Play через API; зміна треку та частки розгортання виконується окремим релізним кроком. */
+
 /**
  * Google Play staged rollout without a second upload, used by promote.yml:
  *   node scripts/play-promote.mjs --package cheers.app --version-code 42 --rollout 0.1 --key service-account.json

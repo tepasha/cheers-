@@ -1,3 +1,5 @@
+/** Тести: Нативний Google Sign-In через підмінений SDK: налаштування, токени й скасування. */
+
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const credentialFromToken = vi.fn((token: string) => ({ token }));

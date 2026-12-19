@@ -1,3 +1,5 @@
+/** Тести: Сценарії Redux-дій із підміною мережі та нативних сервісів, включно з пізніми відповідями. */
+
 import outbox from '@/store/slices/outboxSlice';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';

@@ -1,3 +1,5 @@
+/** Форма скарги на профіль або контент; окремий вибір користувача визначає, чи також блокувати автора. */
+
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Field, Sheet } from './ui';

@@ -1,3 +1,5 @@
+/** Тести: Локальне завершення подій, одноразові сповіщення й поновлення столика. */
+
 import outbox from '@/store/slices/outboxSlice';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';

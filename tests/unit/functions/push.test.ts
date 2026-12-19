@@ -1,3 +1,5 @@
+/** Тести: Вибір одержувачів push, приватність тексту, блокування й відповіді Expo. */
+
 import { describe, expect, it, vi } from 'vitest';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';

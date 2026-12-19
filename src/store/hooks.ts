@@ -1,3 +1,5 @@
+/** Типізовані dispatch, selector і контракт thunk для роботи React-компонентів та асинхронних дій зі сховищем. */
+
 import { useDispatch, useSelector } from 'react-redux';
 import type { ThunkAction, UnknownAction } from '@reduxjs/toolkit';
 import type { AppDispatch, RootState } from './index';

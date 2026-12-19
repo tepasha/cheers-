@@ -1,3 +1,5 @@
+/** Конфігурація інтеграційних тестів Firestore: послідовне виконання запобігає конфліктам даних спільного емулятора. */
+
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 

@@ -1,3 +1,5 @@
+/** Параметри частоти геолокації й синхронізації для звичайного та енергоощадного режимів. */
+
 /**
  * Battery Saver tuning. When enabled the app polls location less often, throttles realtime
  * Firestore updates and avoids the power-hungry high-accuracy GPS chip.

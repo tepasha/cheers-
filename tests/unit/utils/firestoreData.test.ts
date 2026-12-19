@@ -1,3 +1,5 @@
+/** Тести: Видалення undefined без втрати допустимих значень і спеціальних об’єктів. */
+
 import { describe, it, expect } from 'vitest';
 import { omitUndefined } from '@/utils/firestoreData';
 

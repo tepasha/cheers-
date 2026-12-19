@@ -1,3 +1,5 @@
+/** Тести: Створення та очищення підписок, публікація профілю й перевірки доступу в React-ефектах. */
+
 import outbox from '@/store/slices/outboxSlice';
 /**
  * Nothing may be read from, or published to, other people's data until the age is confirmed.

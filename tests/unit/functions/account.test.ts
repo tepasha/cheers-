@@ -1,3 +1,5 @@
+/** Тести: Порядок видалення акаунта, вимога свіжого входу й обробка часткових збоїв. */
+
 import { describe, expect, it } from 'vitest';
 import { AccountError, RECENT_LOGIN_MS, deleteAccount, type AccountDeps } from '../../../functions/src/account';
 

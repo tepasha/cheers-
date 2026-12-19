@@ -1,3 +1,5 @@
+/** Тимчасовий UI-стан: готовність авторизації, поточний чат, мережа, банери й покоління сесії. Не записується у persist. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { HangoutAlert, PushNotificationItem } from '../../types';
 import { personalDataReset, identityRedacted } from '../actions';

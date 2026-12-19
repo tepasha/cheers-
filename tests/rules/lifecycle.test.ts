@@ -1,3 +1,5 @@
+/** Тести: Серверне очищення прострочених даних у Firestore-емуляторі. */
+
 /**
  * Table and meetup lifecycle on the emulator with the REAL rules:
  *   - the real client only receives tables / meetups that are still live (query filter, so expired ones are not read)

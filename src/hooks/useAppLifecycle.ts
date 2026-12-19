@@ -1,3 +1,5 @@
+/** Підключає життєвий цикл застосунку: авторизацію, сесію, мережу, геолокацію, push і повторне надсилання черги. */
+
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import * as Location from 'expo-location';
@@ -23,6 +25,7 @@ import { navigationRef } from '../navigation/ref';
 import { configureNotifications, onPushTokenChanged, subscribeToNotificationTaps } from '../services/systemNotifications';
 import { flushOutbox } from '../store/thunks/outbox';
 
+/** Запускає відкладені записи під час зміни стану мережі/сесії та періодично перевіряє готові повтори. */
 export function useOutbox() {
   const dispatch = useAppDispatch();
   const allowed = useAppSelector(selectCanUseApp);
@@ -66,6 +69,7 @@ export function useSessionLifecycle() {
   }, [dispatch]);
 }
 
+/** Віддзеркалює доступність мережі у Redux для банерів і керування синхронізацією. */
 export function useNetworkStatus() {
   const dispatch = useAppDispatch();
 
@@ -239,6 +243,7 @@ export function usePendingChatOpen(navReady: boolean) {
   }, [dispatch, pending, inApp, navReady, known, inboxReady, blocked]);
 }
 
+/** Єдина композиція глобальних ефектів; монтується після відновлення persist-стану. */
 export function useAppLifecycle() {
   useOutbox();
   useAuthSync();

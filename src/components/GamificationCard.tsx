@@ -1,3 +1,5 @@
+/** Відображення рівня, досвіду, досягнень і правил нарахування XP у профілі. */
+
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Badge, Button, Card, Field, Row, SectionTitle, Sheet } from './ui';

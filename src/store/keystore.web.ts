@@ -1,3 +1,5 @@
+/** Вебсховище попереднього перегляду: зберігає зрізи окремо без нативного сховища ключів. */
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createSplitStorage } from './secureStorage';
 

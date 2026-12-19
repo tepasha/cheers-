@@ -1,3 +1,5 @@
+/** Google-авторизація у браузері через Firebase popup та отримання доступної дати народження. */
+
 import { GoogleAuthProvider, reauthenticateWithPopup, signInWithPopup, type Auth, type User, type UserCredential } from 'firebase/auth';
 import { fetchGoogleBirthday, GOOGLE_BIRTHDAY_SCOPE } from './googleBirthday';
 

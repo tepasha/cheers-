@@ -1,3 +1,5 @@
+/** Тести: Запис і видалення push-пристроїв клієнтом із перевіркою правил доступу. */
+
 import location from '@/store/slices/locationSlice';
 import outbox from '@/store/slices/outboxSlice';
 /**

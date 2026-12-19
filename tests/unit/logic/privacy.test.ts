@@ -1,3 +1,5 @@
+/** Тести: Фактичний крок округлення координат, які публікуються для пошуку людей. */
+
 import { describe, expect, it } from 'vitest';
 import { coarseCoordinate } from '@/logic/privacy';
 

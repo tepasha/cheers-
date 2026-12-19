@@ -1,3 +1,5 @@
+/** Тести: Відкидання некоректних хмарних записів і збереження коректних сусідніх даних. */
+
 /**
  * Shared collections are written by other clients, so what the app reads from them is untrusted. These readers must
  * turn any document (a null participant, a number where text belongs, a missing field) into either a well-formed

@@ -1,3 +1,5 @@
+/** Тести: Захисні обмеження конфігурації та поведінки застосунку перед релізом. */
+
 import { describe, expect, it } from 'vitest';
 import { calculateAge } from '@/utils/ageUtils';
 import { isRussianCoordinate } from '@/logic/territory';

@@ -1,3 +1,5 @@
+/** Тести: Доступ до колекцій і допустимі зміни документів у правилах Firestore. */
+
 import { attachBudget, createWithBudget } from './helpers/writeBudget';
 /**
  * Security tests for firestore.rules, run against the Firestore emulator:

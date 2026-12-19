@@ -1,3 +1,5 @@
+/** Перевірка недовірених даних Firestore. Читачі повертають коректний об’єкт або null, щоб пошкоджений запис можна було пропустити. */
+
 import type { ChatParticipant, DrinkType, GroupMeetup, HangoutAlert, MeetupParticipant, MoodType, PaymentEtiquette } from '../types';
 import type { CloudChat } from './chats';
 
@@ -41,6 +43,7 @@ export function readEach<I, T>(items: readonly I[], read: (item: I) => T | null 
   return out;
 }
 
+/** Перевіряє одну участь у зустрічі, включно з відповідністю ID ключу хмарної мапи, якщо ключ передано. */
 // ─── Meetups ─────────────────────────────────────────────────────────────────
 
 export function readMeetupParticipant(v: unknown, key?: string): MeetupParticipant | null {

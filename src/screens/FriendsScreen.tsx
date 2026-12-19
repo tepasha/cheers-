@@ -1,3 +1,5 @@
+/** Пошук і перегляд друзів, відкриття профілю або розмови та керування дружбою. */
+
 import { dialogs as Alert } from '../services/dialogs';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';

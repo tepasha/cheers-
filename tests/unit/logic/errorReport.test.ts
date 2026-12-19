@@ -1,3 +1,5 @@
+/** Тести: Формат технічного звіту для копіювання та підтримки. */
+
 import { describe, expect, it } from 'vitest';
 import { formatErrorReport } from '@/logic/errorReport';
 import { primarySupportLink, readSupportContacts, supportMailto } from '@/logic/support';

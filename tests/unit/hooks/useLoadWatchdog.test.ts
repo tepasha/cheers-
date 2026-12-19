@@ -1,3 +1,5 @@
+/** Тести: Таймаут завантаження, підтвердження готовності й повторна спроба. */
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';

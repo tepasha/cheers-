@@ -1,3 +1,5 @@
+/** Корінь застосунку: відновлює Redux перед запуском навігації та підписок. Об’єднує обробку помилок, діалоги, модальні вікна й керування заставкою. */
+
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';

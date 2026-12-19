@@ -1,3 +1,5 @@
+/** Контакти підтримки та технічний звіт, доповнений версією застосунку й платформою пристрою. */
+
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { readSupportContacts } from '../logic/support';

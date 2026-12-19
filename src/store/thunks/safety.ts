@@ -1,3 +1,5 @@
+/** Блокування, скарги й SOS: оновлює локальний стан та передає зміни на синхронізацію. */
+
 import { BlockedUserRecord, ReportCategory, ReportTargetType, UserReport } from '../../types';
 import type { AppThunk } from '../hooks';
 import { blocksSynced, reportFiled, userBlocked, userUnblocked } from '../slices/safetySlice';
@@ -9,6 +11,7 @@ import { formatClock } from '../../utils/time';
 import { trFor } from './lang';
 import { queueSync } from './outbox';
 
+/** Повторне блокування повертає наявний запис; нове одразу приховує профіль локально й ставить серверний запис у чергу. */
 export const blockUser =
   (userId: string, userName: string, userAvatar?: string, reason?: string, autoBlocked = false): AppThunk<BlockedUserRecord> =>
   (dispatch, getState) => {
@@ -40,6 +43,7 @@ export const blockUser =
     return record;
   };
 
+/** Скасовує локальне блокування та синхронізує видалення відповідного документа власника. */
 export const unblockUser =
   (userId: string): AppThunk =>
   (dispatch, getState) => {
@@ -125,6 +129,7 @@ export const submitReport =
     return report;
   };
 
+/** За наявності співрозмовника блокує його й створює скаргу; повертає дані для подальших дій екрана SOS. */
 export const triggerSosAlert =
   (params: { interlocutorId?: string; interlocutorName?: string }): AppThunk<{
     interlocutorBlocked: boolean;

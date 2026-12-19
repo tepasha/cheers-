@@ -1,3 +1,5 @@
+/** Тести: Підготовка параметрів просування Android-релізу через Google Play API. */
+
 import { describe, expect, it } from 'vitest';
 import { parseRollout, planRollout } from '../../../scripts/play-promote.mjs';
 

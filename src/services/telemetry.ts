@@ -1,3 +1,5 @@
+/** Ініціалізація Sentry для релізних збірок із видаленням користувацьких даних і вмісту подій перед відправленням. */
+
 import * as Sentry from '@sentry/react-native';
 import Constants from 'expo-constants';
 
@@ -14,6 +16,7 @@ Sentry.init({
   attachViewHierarchy: false,
   beforeBreadcrumb: () => null,
   beforeSend(event) {
+    // Зберігаємо структуру винятку та stack, замінюючи повідомлення, куди могли потрапити введені дані.
     // Stack frames, build and device information are useful; user content and network payloads are not.
     delete event.user; delete event.request; delete event.extra; delete event.message;
     event.breadcrumbs = [];

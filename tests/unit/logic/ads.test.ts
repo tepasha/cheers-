@@ -1,3 +1,5 @@
+/** Тести: Позиції рекламних слотів і стабільність їхніх ключів у списках. */
+
 import { describe, expect, it } from 'vitest';
 import { isAdSlot, withAdSlots, type AdSlot } from '../../../src/logic/ads';
 

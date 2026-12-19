@@ -1,3 +1,5 @@
+/** Підготовка вкладених даних до Firestore: видаляє undefined, зберігаючи null та спеціальні об’єкти SDK. */
+
 /**
  * Firestore rejects `undefined` field values ("Unsupported field value: undefined") and the error is easy
  * to swallow in a catch, silently losing the write. Strip them before writing instead of relying on the

@@ -1,3 +1,5 @@
+/** Спільне посилання на навігатор для переходів із повідомлень і обробників поза React-екранами. */
+
 import { createNavigationContainerRef } from '@react-navigation/native';
 import type { PushNotificationItem } from '../types';
 import type { RootStackParamList } from './types';

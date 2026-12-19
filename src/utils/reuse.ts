@@ -1,3 +1,5 @@
+/** Повторне використання незмінених об’єктів після знімків Firestore для стабільних посилань у селекторах і React.memo. */
+
 /**
  * Firestore snapshots rebuild every item as a new object, even when only one document changed. Keeping the previous
  * object for unchanged items preserves identity, so memoized selectors and React.memo rows skip the work.

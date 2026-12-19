@@ -1,3 +1,5 @@
+/** Показ людей і столиків на карті, вибір місця, запит GPS і відновлення після помилки завантаження карти. */
+
 import { dialogs as Alert } from '../services/dialogs';
 import React, { useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -82,7 +84,7 @@ export const MapScreen = () => {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.presets}>
         {PRESET_LOCATIONS.map((p) => (
-          <Chip key={p.id} label={p.name} selected={location.isSimulated && location.locationName === p.name} onPress={() => pickPreset(p)} />
+          <Chip key={p.id} label={tr(p.name)} selected={location.isSimulated && location.locationName === p.name} onPress={() => pickPreset(p)} />
         ))}
       </ScrollView>
 

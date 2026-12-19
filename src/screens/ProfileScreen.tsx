@@ -1,3 +1,5 @@
+/** Профіль, налаштування приватності й мови, прогрес та керування поточним акаунтом. */
+
 import { dialogs as Alert } from '../services/dialogs';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { MIN_AGE } from '../logic/session';

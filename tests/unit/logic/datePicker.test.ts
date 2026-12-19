@@ -1,3 +1,5 @@
+/** Тести: Розбір значень пікера та обмеження допустимого календарного діапазону. */
+
 import { describe, expect, it } from 'vitest';
 import { calendarDay, formatPickerValue, pickerValue } from '@/logic/datePicker';
 import { toIsoDateTime } from '@/logic/dateInput';

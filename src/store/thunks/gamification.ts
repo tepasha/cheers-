@@ -1,3 +1,5 @@
+/** Застосовує винагороди, оновлює локальний прогрес і відновлює його з хмари без зменшення вже набраного XP. */
+
 import { queueSync } from './outbox';
 import type { AppThunk } from '../hooks';
 import { gamificationStateSet } from '../slices/gamificationSlice';
@@ -7,6 +9,7 @@ import { sounds } from '../../services/soundService';
 import { firestoreSyncService } from '../../services/firestoreSyncService';
 import { captureSession } from '../sessionGuard';
 
+/** Застосовує чистий розрахунок винагороди до прогресу поточного акаунта й запускає синхронізацію. */
 export const recordCheckIn =
   (data: CheckInInput): AppThunk<CheckInResult> =>
   (dispatch, getState) => {
@@ -21,6 +24,7 @@ export const recordCheckIn =
     return result;
   };
 
+/** Змінює XP поточного акаунта на передану величину; від’ємне значення використовується для повернення бонусу. */
 export const addBonusXp =
   (amount: number, _reason?: string): AppThunk<{ didLevelUp: boolean }> =>
   (dispatch, getState) => {

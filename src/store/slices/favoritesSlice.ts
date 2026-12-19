@@ -1,3 +1,5 @@
+/** Збережені заклади користувача для відновлення й синхронізації; окремого списку в поточному UI немає. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { personalDataReset } from '../actions';
 import { FavoriteVenueItem } from '../../types';

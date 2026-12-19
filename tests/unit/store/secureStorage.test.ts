@@ -1,3 +1,5 @@
+/** Тести: Шифрований кеш, втрата ключа та збереження лише змінених зрізів Redux. */
+
 import { describe, it, expect, vi } from 'vitest';
 import { randomBytes } from 'node:crypto';
 

@@ -1,3 +1,5 @@
+/** Обчислення повних років на поточну дату з перевіркою коректності дати народження. */
+
 /**
  * Utilities for calculating and formatting age from a date of birth
  */

@@ -1,3 +1,5 @@
+/** Тести: Шифрування, розшифрування, сумісність версій і обробка пошкодженого payload. */
+
 import { describe, it, expect, vi } from 'vitest';
 import { randomBytes, webcrypto } from 'node:crypto';
 

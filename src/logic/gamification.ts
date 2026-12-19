@@ -1,3 +1,5 @@
+/** Чисті розрахунки XP, рівнів і досягнень. Повертає оновлений прогрес, а збереження виконує шар Redux. */
+
 import { ph } from '../services/i18nService';
 import {
   UserGamificationState,

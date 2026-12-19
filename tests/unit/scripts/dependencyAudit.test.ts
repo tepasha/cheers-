@@ -1,3 +1,5 @@
+/** Тести: Відмова CI на вразливостях, некоректних звітах і прострочених винятках аудиту. */
+
 import { describe, expect, it } from 'vitest';
 import { auditProblems } from '../../../scripts/dependency-audit.mjs';
 

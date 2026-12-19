@@ -1,3 +1,5 @@
+/** Спільні елементи оболонки екранів: заголовок, індикатор мережі, банер сповіщення та діалог завершення столика. */
+
 import React, { useEffect, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

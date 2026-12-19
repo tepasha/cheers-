@@ -1,3 +1,5 @@
+/** Тести: Клієнтські операції блокування проти реальних правил емулятора. */
+
 import location from '@/store/slices/locationSlice';
 import outbox from '@/store/slices/outboxSlice';
 /**

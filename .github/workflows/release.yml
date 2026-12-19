@@ -1,3 +1,5 @@
+# Ручний production-процес: CI, перевірки релізу, сервер, збірки й передача у внутрішні треки сторів.
+
 name: 🚀 Production release (manual)
 
 # Only the Run workflow button starts the production release line:

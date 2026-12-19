@@ -1,3 +1,5 @@
+/** Вебполе дати або часу з тим самим контрактом значення, що й мобільний компонент. */
+
 import React from 'react';
 import { Text, View } from 'react-native';
 import { colors, radius, spacing, typography } from '../theme';

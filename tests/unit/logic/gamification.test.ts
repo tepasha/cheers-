@@ -1,3 +1,5 @@
+/** Тести: Розрахунки XP, рівнів, бонусів і досягнень. */
+
 import { describe, it, expect } from 'vitest';
 import {
   ALL_ACHIEVEMENTS,

@@ -1,3 +1,5 @@
+/** TypeScript-контракти допоміжної логіки просування релізу Google Play. */
+
 export interface PlayRelease {
   name?: string;
   versionCodes?: string[];

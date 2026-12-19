@@ -1,3 +1,5 @@
+/** Дії спілкування: повідомлення, особисті й групові чати, друзі та відкриті столики. */
+
 import { hangoutExpiresAt } from '../../logic/lifecycle';
 import { BuddyProfile, ChatParticipant, ChatThread, HangoutAlert, Message } from '../../types';
 import type { AppThunk } from '../hooks';
@@ -122,6 +124,7 @@ export const openDirectChat =
     return chatId;
   };
 
+/** Відкриває особисту розмову й додає локальні сигнали взаємодії для сценарію знайомства. */
 export const matchWithBuddy =
   (buddy: BuddyProfile): AppThunk<string> =>
   (dispatch) => {
@@ -129,6 +132,7 @@ export const matchWithBuddy =
     return dispatch(openDirectChat(buddy));
   };
 
+/** Формує групову розмову з поточним користувачем як автором і початковими учасниками. */
 export const createGroupChat =
   (params: { name: string; topic: string; avatar: string; participants: ChatParticipant[] }): AppThunk<ChatThread> =>
   (dispatch, getState) => {
@@ -195,6 +199,7 @@ export const createGroupChat =
     return thread;
   };
 
+/** Додавання людей доступне автору групи та враховує спільний ліміт учасників. */
 export const addGroupParticipants =
   (chatId: string, requested: ChatParticipant[]): AppThunk =>
   (dispatch, getState) => {
@@ -233,6 +238,7 @@ export const deleteChat =
     dispatch(chatDeleted(chatId));
   };
 
+/** Додає профіль у друзі один раз, нараховує бонус і ставить запис у чергу синхронізації. */
 // ─── Friends ────────────────────────────────────────────────────────────────
 
 export const addFriend =
@@ -269,6 +275,7 @@ export const addFriend =
     }]));
   };
 
+/** Видаляє дружбу й повертає бонус за її створення, щоб повторне додавання не накопичувало XP. */
 export const removeFriend =
   (buddyId: string): AppThunk =>
   (dispatch, getState) => {
@@ -282,6 +289,7 @@ export const removeFriend =
     dispatch(queueSync('removeFriendFromFirestore', `friend:${buddyId}`, [state.auth.user.id, buddyId]));
   };
 
+/** Обирає додавання або видалення дружби за поточним станом Redux. */
 export const toggleFriend =
   (buddy: BuddyProfile): AppThunk<boolean> =>
   (dispatch, getState) => {
@@ -293,6 +301,7 @@ export const toggleFriend =
     return true;
   };
 
+/** Створює відкритий столик поточного користувача зі строком життя та планує його публікацію. */
 // ─── Hangouts (live bar check-ins) ──────────────────────────────────────────
 
 export const publishHangout =
@@ -309,6 +318,7 @@ export const publishHangout =
     dispatch(queueSync('publishHangout', `table:${hangout.id}`, [hangout]));
   };
 
+/** Займає місце за столиком локально й передає приєднання на хмарну синхронізацію. */
 export const joinHangout =
   (hangoutId: string): AppThunk<Promise<void>> =>
   async (dispatch, getState) => {
@@ -337,6 +347,7 @@ export const joinHangout =
     dispatch(queueSync('joinLiveHangout', `table-join:${hangoutId}`, [hangoutId, userId]));
   };
 
+/** Прибирає столик локально й ставить серверне закриття в чергу. */
 export const closeHangout =
   (hangoutId: string): AppThunk<Promise<void>> =>
   async (dispatch) => {

@@ -1,3 +1,5 @@
+/** Контекстний запит на push під час використання чату з урахуванням попереднього рішення та системного дозволу. */
+
 import { dialogs as Alert } from '../services/dialogs';
 import { useEffect } from 'react';
 

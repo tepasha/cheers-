@@ -1,3 +1,5 @@
+/** Визначає склад нативного fingerprint, за яким Expo добирає сумісні OTA-оновлення. */
+
 /**
  * What goes into the native fingerprint, which is the OTA runtime version (`runtimeVersion: { policy: 'fingerprint' }`
  * in app.config.ts). An update reaches only binaries with the same hash, so the hash must change when, and only when,

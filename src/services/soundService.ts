@@ -1,3 +1,5 @@
+/** Тактильні сигнали для дій і повідомлень; помилки недоступного вібромодуля не переривають основну дію. */
+
 /**
  * Tactile feedback. The web build synthesised sounds with the Web Audio API, which does
  * not exist in React Native; haptics give the same "something happened" cue natively.

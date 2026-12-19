@@ -1,3 +1,5 @@
+/** Обмежений локальний журнал сповіщень із позначенням прочитання та очищенням. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { personalDataReset, identityRedacted } from '../actions';
 import { PushNotificationItem } from '../../types';

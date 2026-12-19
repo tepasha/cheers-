@@ -1,3 +1,5 @@
+/** Модель геопозиції, початкова точка в Лімі, тестові місця та розрахунки відстані й напрямку. */
+
 import { ph } from './i18nService';
 // Geo location simulation & calculations for RadarView
 export interface UserGeoLocation {
@@ -22,7 +24,7 @@ export interface PresetLocation {
 export const PRESET_LOCATIONS: PresetLocation[] = [
   {
     id: 'podil',
-    name: 'Поділ (Контрактова)',
+    name: ph('Поділ (Контрактова)'),
     area: 'Київ, Подільський р-н',
     lat: 50.4635,
     lng: 50.4635 > 0 ? 30.5180 : 30.5180,
@@ -30,7 +32,7 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
   {
     id: 'golden_gate',
-    name: 'Золоті Ворота (Ярославів Вал)',
+    name: ph('Золоті Ворота (Ярославів Вал)'),
     area: 'Київ, Шевченківський р-н',
     lat: 50.4492,
     lng: 30.5132,
@@ -38,7 +40,7 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
   {
     id: 'reytarska',
-    name: 'Рейтарська / Стрілецька',
+    name: ph('Рейтарська / Стрілецька'),
     area: 'Київ, Старе Місто',
     lat: 50.4528,
     lng: 30.5120,
@@ -46,7 +48,7 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
   {
     id: 'olimpiyska',
-    name: 'В. Васильківська (Олімпійська)',
+    name: ph('В. Васильківська (Олімпійська)'),
     area: 'Київ, Голосіївський / Печерський',
     lat: 50.4338,
     lng: 30.5165,
@@ -54,7 +56,7 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
   {
     id: 'vozdvyzhenka',
-    name: 'Воздвиженка (Гончарі-Кожумʼяки)',
+    name: ph('Воздвиженка (Гончарі-Кожумʼяки)'),
     area: 'Київ, Поділ',
     lat: 50.4612,
     lng: 30.5095,
@@ -62,7 +64,7 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
   {
     id: 'arsenalna',
-    name: 'Арсенальна (Kyiv Food Market)',
+    name: ph('Арсенальна (Kyiv Food Market)'),
     area: 'Київ, Печерський р-н',
     lat: 50.4435,
     lng: 30.5480,
@@ -70,7 +72,7 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
   {
     id: 'obolon',
-    name: 'Оболонь (Оболонська Набережна)',
+    name: ph('Оболонь (Оболонська Набережна)'),
     area: 'Київ, Оболонський р-н',
     lat: 50.5015,
     lng: 30.5210,
@@ -78,7 +80,7 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
   {
     id: 'lviv_center',
-    name: 'Львів (пл. Ринок / Вірменська)',
+    name: ph('Львів (пл. Ринок / Вірменська)'),
     area: 'Львів, Галицький р-н',
     lat: 49.8419,
     lng: 24.0315,
@@ -86,7 +88,7 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
   {
     id: 'odesa_deribasivska',
-    name: 'Одеса (Дерибасівська)',
+    name: ph('Одеса (Дерибасівська)'),
     area: 'Одеса, Приморський р-н',
     lat: 46.4846,
     lng: 30.7380,

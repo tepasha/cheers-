@@ -1,3 +1,5 @@
+/** Тести: Відповідність записів клієнтського сервісу контрактам Firestore. */
+
 import location from '@/store/slices/locationSlice';
 import outbox from '@/store/slices/outboxSlice';
 /**

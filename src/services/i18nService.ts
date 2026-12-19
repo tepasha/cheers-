@@ -1,3 +1,5 @@
+/** Вибір української або англійської мови, переклад фраз і територіальне обмеження за реальною геопозицією або часовим поясом. */
+
 import { AppLanguage, LanguageMeta, GeoBlockInfo } from '../types';
 import { en } from '../i18n/phrases/en';
 import { isRussianCoordinate } from '../logic/territory';
@@ -253,6 +255,7 @@ function ownText(table: Record<string, string> | undefined, key: string): string
   return typeof value === 'string' ? value : undefined;
 }
 
+/** Перекладає словниковий ключ; використовує лише власні текстові поля таблиці та безпечне резервне значення. */
 export function t(key: string, lang?: string | AppLanguage): string {
   const safeLang = (lang as AppLanguage) || 'uk';
   return ownText(TRANSLATIONS[safeLang], key) || ownText(TRANSLATIONS['uk'], key) || key;
@@ -270,6 +273,7 @@ export type TrParams = Record<string, string | number>;
 const interpolate = (text: string, params?: TrParams) =>
   params ? text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match)) : text;
 
+/** Перекладає українську фразу й підставляє параметри; невідомий переклад залишає вихідний текст. */
 export function tr(text: string, lang: AppLanguage | string | undefined, params?: TrParams): string {
   const dictionary =
     lang && lang !== 'uk' && Object.prototype.hasOwnProperty.call(PHRASES, lang) ? PHRASES[lang as Exclude<AppLanguage, 'uk'>] : undefined;
@@ -278,6 +282,7 @@ export function tr(text: string, lang: AppLanguage | string | undefined, params?
   return interpolate(ownText(dictionary, source) ?? source, params);
 }
 
+/** Позначає фразу для перевірок локалізації та повертає її без перекладу для пізнішого відображення. */
 /**
  * Marks a Ukrainian phrase that lives in data (labels, level names, validation messages) and is translated
  * where it is displayed: `tr(item.label, lang)`. It returns the text unchanged; its job is to make the

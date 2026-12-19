@@ -1,3 +1,5 @@
+/** Відкриті столики й заплановані зустрічі: публікація, участь і перехід до спілкування. */
+
 import { dialogs as Alert } from '../services/dialogs';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
@@ -151,13 +153,16 @@ const CreateHangoutSheet = ({ visible, onClose }: { visible: boolean; onClose: (
   const location = useAppSelector(selectLocation);
   const [bar, setBar] = useState('');
   const [area, setArea] = useState('');
-  const [drink, setDrink] = useState(tr('Крафтове пиво & Сидр'));
+  // null = untouched: the suggestion follows the current UI language instead of the one at mount
+  const [drinkInput, setDrink] = useState<string | null>(null);
+  const drink = drinkInput ?? tr('Крафтове пиво & Сидр');
   const [description, setDescription] = useState('');
   const [slots, setSlots] = useState(2);
 
   const reset = () => {
     setBar('');
     setArea('');
+    setDrink(null);
     setDescription('');
     setSlots(2);
   };
@@ -195,7 +200,7 @@ const CreateHangoutSheet = ({ visible, onClose }: { visible: boolean; onClose: (
       footer={<Button label={tr('Опублікувати')} icon="radio" disabled={!bar.trim()} onPress={publish} />}
     >
       <Field label={tr('ЗАКЛАД')} value={bar} onChangeText={setBar} placeholder={tr('напр. Squat 17b, Win Bar…')} />
-      <Field label={tr('РАЙОН')} value={area} onChangeText={setArea} placeholder={location.locationName} />
+      <Field label={tr('РАЙОН')} value={area} onChangeText={setArea} placeholder={tr(location.locationName)} />
       <Field label={tr('ЩО П’ЄМО')} value={drink} onChangeText={setDrink} />
       <Field label={tr('ОПИС')} value={description} onChangeText={setDescription} multiline placeholder={tr('Де сидимо, яка атмосфера, що обговорюємо…')} maxLength={240} />
       <Text style={typography.label}>{tr('ВІЛЬНИХ МІСЦЬ')}</Text>

@@ -1,3 +1,5 @@
+/** Логіка push для нових повідомлень: добирає пристрої одержувачів, враховує блокування та формує текст без вмісту чату. */
+
 /**
  * Push notifications for chat messages: the pure core of the Cloud Function. It imports nothing from Firebase so it
  * can be unit-tested with fakes; index.ts wires it to Firestore (Admin SDK) and the Expo Push service.

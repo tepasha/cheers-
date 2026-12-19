@@ -1,3 +1,5 @@
+/** Перетворює хмарний список чатів у локальні розмови, розшифровує прев’ю та підтягує відсутні профілі. */
+
 import type { AppThunk } from '../hooks';
 import { inboxSynced } from '../slices/chatsSlice';
 import { CloudChat, otherMemberId, placeholderBuddy, threadFromCloudChat } from '../../logic/chats';

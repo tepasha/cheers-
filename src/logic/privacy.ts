@@ -1,7 +1,9 @@
+/** Округлення координат перед публікацією. Реальний крок сітки визначається PUBLIC_COORD_PRECISION і має збігатися із серверною проєкцією профілю. */
+
 /**
- * Public coordinates are rounded to a 0.0002° grid (about 22 m north-south, 14 m east-west at Kyiv's latitude).
- * That is the decided precision of "people nearby". It is precise enough to tell which building someone is in, so
- * it is also what the privacy policy and the store data declarations must say (docs/store/).
+ * Публічні координати округлюються до кроку 1 / 50 = 0,02°: приблизно 2,2 км
+ * з півночі на південь; відстань по довготі залежить від широти.
+ * Такий самий розрахунок використовується у functions/src/discovery.ts.
  */
 export const PUBLIC_COORD_PRECISION = 50;
 

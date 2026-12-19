@@ -1,3 +1,5 @@
+/** Нативні push: дозвіл, Android-канал, Expo-токен, його відкликання та переходи після натискання сповіщень. */
+
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
@@ -35,12 +37,14 @@ export function configureNotifications(): void {
 }
 
 let pushOperation: Promise<unknown> = Promise.resolve();
+/** Виконує реєстрацію й відкликання послідовно, щоб запізнілий запит не відновив push після виходу. */
 const serializePush = <T,>(operation: () => Promise<T>): Promise<T> => {
   const next = pushOperation.then(operation, operation);
   pushOperation = next.catch(() => {});
   return next;
 };
 
+/** Відписує пристрій на рівні ОС і очищає показані сповіщення та останню відповідь користувача. */
 async function unregisterPush(): Promise<void> {
   if (Platform.OS === 'web') return;
   await Notifications.unregisterForNotificationsAsync();
@@ -49,6 +53,7 @@ async function unregisterPush(): Promise<void> {
 }
 export const stopSystemPush = () => serializePush(unregisterPush);
 
+/** Читає поточний дозвіл без показу системного діалогу; недоступність API повертає як denied. */
 export async function getSystemNotificationPermission(): Promise<SystemNotificationPermission> {
   if (Platform.OS === 'web') return 'denied'; // the browser build has no push registration
   try {
@@ -59,6 +64,7 @@ export async function getSystemNotificationPermission(): Promise<SystemNotificat
   }
 }
 
+/** Створює канал повідомлень Android з ID, який сервер вказує у push-пакетах. */
 async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL, {

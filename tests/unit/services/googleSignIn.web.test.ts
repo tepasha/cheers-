@@ -1,3 +1,5 @@
+/** Тести: Браузерний Google popup і обробка результатів авторизації. */
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ popup: vi.fn(), reauth: vi.fn(), birthday: vi.fn(), accessToken: 'google-access-token' }));

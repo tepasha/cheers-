@@ -1,3 +1,5 @@
+/** Тести: Збереження посилань на незмінені об’єкти й списки після злиття даних. */
+
 import { describe, expect, it } from 'vitest';
 import { isSameItem, reuseUnchanged } from '@/utils/reuse';
 

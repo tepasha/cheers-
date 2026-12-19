@@ -1,3 +1,5 @@
+/** Тести: Серверне застосування блокувань у правилах доступу Firestore. */
+
 import { attachBudget } from './helpers/writeBudget';
 /**
  * Server-side blocking. If Bob blocked Alice (document users/bob/blocks/alice), the rules must stop Alice from

@@ -1,3 +1,5 @@
+/** Темний стиль Google Maps для Android, узгоджений із палітрою застосунку. */
+
 import type { MapStyleElement } from 'react-native-maps';
 
 /**

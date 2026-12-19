@@ -1,3 +1,5 @@
+/** Підписки на спільні дані та публікація профілю/присутності після перевірок доступу. Ефекти керують створенням і зняттям підписок. */
+
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useStore } from 'react-redux';

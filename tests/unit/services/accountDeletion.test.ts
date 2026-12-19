@@ -1,3 +1,5 @@
+/** Тести: Клієнтська повторна автентифікація та виклик серверного видалення акаунта. */
+
 /**
  * Deleting an account from the app, for every sign-in method (audit render-1 / firestore-1 / security-3 / auth-1 /
  * nav-5): a Google account has no password, so it confirms through the Google dialog; an email account re-enters its

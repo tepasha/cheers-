@@ -1,3 +1,5 @@
+/** Географічний відбір людей: радіус пошуку, geohash-діапазони, сортування за відстанню й оцінка присутності. */
+
 import { distanceBetween, geohashForLocation, geohashQueryBounds } from 'geofire-common';
 import type { BuddyProfile } from '../types';
 
@@ -13,7 +15,7 @@ export const ONLINE_WITHIN_MS = 15 * 60 * 1000;
 /** How often an open app tells Firestore it is still here (one small write per 10 minutes) */
 export const PRESENCE_INTERVAL_MS = 10 * 60 * 1000;
 
-/** Geohash precision stored on the public profile: 9 characters is a cell of a few metres, finer than the 20 m grid */
+/** Geohash має 9 символів, але точність публічної позиції обмежена попереднім округленням у logic/privacy.ts. */
 const GEOHASH_LENGTH = 9;
 /** Each range query returns at most this many profiles; the 50 nearest are picked from the merged result */
 export const PER_RANGE_LIMIT = 100;

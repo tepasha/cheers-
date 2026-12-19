@@ -1,3 +1,5 @@
+/** Тести: Реєстрація та відписка push з урахуванням дозволів, виходу й зміни акаунта. */
+
 import outbox from '@/store/slices/outboxSlice';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';

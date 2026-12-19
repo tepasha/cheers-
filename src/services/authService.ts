@@ -1,3 +1,5 @@
+/** Операції Firebase Auth, повторне підтвердження особи й серверне видалення акаунта; помилки перетворюються на повідомлення інтерфейсу. */
+
 import {
   EmailAuthProvider,
   createUserWithEmailAndPassword,

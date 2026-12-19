@@ -1,3 +1,5 @@
+/** Нативне збереження Redux: окремі записи зрізів шифруються ключем із захищеного сховища ОС. */
+
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createEncryptedStorage, createSplitStorage, type KeyVault } from './secureStorage';

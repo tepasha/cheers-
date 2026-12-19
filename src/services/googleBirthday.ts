@@ -1,3 +1,5 @@
+/** Необов’язкове читання дати народження Google: неповна дата не підходить для підтвердження віку. */
+
 import { calculateAge } from '../utils/ageUtils';
 
 export const GOOGLE_BIRTHDAY_SCOPE = 'https://www.googleapis.com/auth/user.birthday.read';

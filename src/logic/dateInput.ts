@@ -1,3 +1,6 @@
+/** Приймає день, місяць і чотиризначний рік із роздільниками; зворотна перевірка Date відхиляє календарне переповнення. */
+/** Розбір і форматування календарних дат та часу; перевірка реальності дати перед збереженням. */
+
 /** Parsing/formatting helpers for typed dates ("ДД.ММ.РРРР") and times ("ГГ:ХХ") */
 
 export function parseDateInput(input: string): { year: number; month: number; day: number } | null {
@@ -11,6 +14,7 @@ export function parseDateInput(input: string): { year: number; month: number; da
   return { year, month, day };
 }
 
+/** Повертає години й хвилини лише в межах 00:00–23:59; некоректний ввід дає null. */
 export function parseTimeInput(input: string): { hours: number; minutes: number } | null {
   const m = input.trim().match(/^(\d{1,2})[:.](\d{2})$/);
   if (!m) return null;
@@ -32,6 +36,7 @@ export function formatDateInput(date: Date): string {
   return `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`;
 }
 
+/** Додає календарні дні в локальному часовому поясі до копії дати, зберігаючи початковий об’єкт. */
 export function addDays(date: Date, days: number): Date {
   const next = new Date(date);
   next.setDate(next.getDate() + days);

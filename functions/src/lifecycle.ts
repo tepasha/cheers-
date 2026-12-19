@@ -1,3 +1,5 @@
+/** Серверне пакетне очищення прострочених столиків і зустрічей із лімітами роботи за один запуск. */
+
 /** Server copy of src/logic/lifecycle.ts (a test keeps them equal): what the cleanup job deletes and when */
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;

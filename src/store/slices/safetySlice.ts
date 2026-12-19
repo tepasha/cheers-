@@ -1,3 +1,5 @@
+/** Локальні блокування та скарги; синхронізований список блокувань використовується для приховування контенту. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { personalDataReset } from '../actions';
 import { BlockedUserRecord, UserReport } from '../../types';

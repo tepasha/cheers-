@@ -1,3 +1,5 @@
+/** Тести: Негативні сценарії доступу й зловживань, що мають блокувати реліз. */
+
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';

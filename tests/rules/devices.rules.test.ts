@@ -1,3 +1,5 @@
+/** Тести: Авторизація та допустимий формат документів push-пристроїв. */
+
 /**
  * Push devices: one document per Expo push token. Only a verified user can register a phone for themselves, nobody can
  * read or remove another account's devices, and a phone changing hands moves to the new account.

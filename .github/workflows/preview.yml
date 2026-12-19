@@ -1,3 +1,5 @@
+# Автоматизує CI, Android-збірку й OTA попереднього перегляду для гілки stage.
+
 name: 🧪 Preview (stage)
 
 # Every push to the `stage` branch: CI gate, internal Android build, then a preview OTA update, all on expo.dev only.

@@ -1,3 +1,5 @@
+/** Пошук людей із фільтрами та різними способами відображення профілів; дії винесені у спільний хук. */
+
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

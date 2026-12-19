@@ -1,3 +1,5 @@
+/** Метадані напоїв, настроїв, способів оплати й інтересів для відображення та вибору в інтерфейсі. */
+
 import { ph } from '../services/i18nService';
 import { DrinkType, MoodType, PaymentEtiquette } from '../types';
 

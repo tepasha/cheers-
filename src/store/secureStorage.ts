@@ -1,3 +1,5 @@
+/** Адаптери локального сховища: AES-GCM для конфіденційності кешу та розподіл Redux-стану на записи окремих зрізів. */
+
 /**
  * redux-persist storage that encrypts everything at rest. The persisted store holds decrypted chats,
  * friends and reports, so a plain AsyncStorage dump (rooted device, backup, forensic copy) would expose

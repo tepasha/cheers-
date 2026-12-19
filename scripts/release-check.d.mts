@@ -1,3 +1,5 @@
+/** Декларації типів перевірок релізу для використання JavaScript-модуля з TypeScript-тестів. */
+
 export const REQUIRED_ENV: string[];
 export function checkVersions(input: { tag?: string; appVersion?: string; packageVersion?: string }): string[];
 export function checkProject(appJson: unknown): string[];

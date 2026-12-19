@@ -1,3 +1,5 @@
+/** Налаштування мови, сповіщень, енергоощадження та поширення геопозиції. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { AppLanguage, PushNotificationSettings } from '../../types';
 import { detectLanguageFromGeo, ph } from '../../services/i18nService';

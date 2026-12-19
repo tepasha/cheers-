@@ -1,3 +1,5 @@
+/** Посилання на умови користування та політику приватності, налаштовані для поточної збірки. */
+
 import React from 'react';
 import { Linking, View } from 'react-native';
 import { Button } from './ui';

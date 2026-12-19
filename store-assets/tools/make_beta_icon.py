@@ -1,3 +1,5 @@
+# Створює beta-варіант іконки для поточного етапу тестування Google Play.
+
 """Store icon with a "BETA" badge for the closed-testing listing: store-assets/google-play/icon-512-beta.png.
 
 Run from the repo root:  .venv-store/bin/python store-assets/tools/make_beta_icon.py

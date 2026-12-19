@@ -1,3 +1,5 @@
+/** Єдиний API аналітичних подій із обмеженим буфером у пам’яті та можливістю підключити транспорт. */
+
 /**
  * Analytics facade. The former web build used gtag.js / firebase/analytics, neither of which
  * runs on React Native. Call sites keep the same typed tracking API; events go to an in-memory

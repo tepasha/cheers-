@@ -1,3 +1,5 @@
+/** Локальний список запланованих зустрічей зі злиттям хмарних даних і вилученням архівних подій. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { personalDataReset } from '../actions';
 import { GroupMeetup } from '../../types';

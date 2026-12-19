@@ -1,3 +1,5 @@
+# Розгортає правила Firestore і Cloud Functions у вибране середовище Firebase через WIF.
+
 name: ☁️ Backend deploy (Firestore rules + Cloud Functions)
 
 # Deploys firestore.rules and functions/ to one Firebase project. The target comes from the GitHub *Environment*:

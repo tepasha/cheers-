@@ -1,3 +1,5 @@
+/** Категорії скарг і підказки безпеки для форм звернення та екстреної допомоги. */
+
 import { ph } from '../services/i18nService';
 import { ReportCategory } from '../types';
 

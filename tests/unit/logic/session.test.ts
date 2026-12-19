@@ -1,3 +1,5 @@
+/** Тести: Вік, валідація облікових даних і строки дії сесії. */
+
 import { describe, it, expect } from 'vitest';
 import {
   SESSION_DURATION_MS,

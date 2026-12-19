@@ -1,3 +1,5 @@
+/** React-хуки перекладу, прив’язані до мови Redux: словникові ключі та українські фрази з параметрами. */
+
 import { useCallback } from 'react';
 import { useAppSelector } from '../store/hooks';
 import { t as translate, tr, type TrParams } from '../services/i18nService';

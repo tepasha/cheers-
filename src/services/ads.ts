@@ -1,3 +1,5 @@
+/** Життєвий цикл AdMob: отримання згоди, запуск SDK, вибір рекламних блоків і повідомлення підписників про готовність. */
+
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import mobileAds, { AdsConsent, AdsConsentPrivacyOptionsRequirementStatus, TestIds } from 'react-native-google-mobile-ads';

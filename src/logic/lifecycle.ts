@@ -1,3 +1,5 @@
+/** Строки життя столиків і зустрічей та перевірки їх завершення. Серверну копію значень звіряють тести. */
+
 /**
  * How long things live. The numbers are product decisions; functions/src/lifecycle.ts holds the same values for the
  * server-side cleanup, and a test keeps the two copies identical.

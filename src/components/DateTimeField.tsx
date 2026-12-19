@@ -1,3 +1,5 @@
+/** Нативне поле дати або часу: поєднує текстове значення форми із системним вибором дати. */
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';

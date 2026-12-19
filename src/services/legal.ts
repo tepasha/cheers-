@@ -1,3 +1,5 @@
+/** Дозволені HTTPS-посилання на юридичні сторінки поточної збірки. */
+
 import Constants from 'expo-constants';
 
 /**

@@ -1,3 +1,5 @@
+/** Вебзаміна Apple-авторизації, яка повідомляє про недоступність цього сценарію. */
+
 import type { Auth, User, UserCredential } from 'firebase/auth';
 
 /** Browser preview: Sign in with Apple is offered on iOS only (App Store Guideline 4.8), so the button never shows here */

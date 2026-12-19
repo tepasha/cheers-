@@ -1,3 +1,5 @@
+/** Вебадаптер карти: представляє маркери списком зі збереженням вибору об’єкта без нативного SDK. */
+
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing, typography } from '../../theme';

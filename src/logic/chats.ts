@@ -1,3 +1,5 @@
+/** Детерміновані ідентифікатори чатів, порядок учасників і перетворення хмарного чату на локальну розмову. */
+
 import { BuddyProfile, ChatParticipant, ChatThread } from '../types';
 import { ph } from '../services/i18nService';
 

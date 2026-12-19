@@ -1,3 +1,5 @@
+/** Прогрес гейміфікації за користувачем; приймає результати розрахунків XP і хмарного відновлення. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { UserGamificationState } from '../../types';
 import { personalDataReset } from '../actions';

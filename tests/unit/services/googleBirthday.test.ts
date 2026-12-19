@@ -1,3 +1,5 @@
+/** Тести: Читання дати Google з неповних і некоректних відповідей. */
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchGoogleBirthday, parseGoogleBirthday } from '@/services/googleBirthday';
 

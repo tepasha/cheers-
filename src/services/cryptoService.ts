@@ -1,3 +1,5 @@
+/** Шифрування повідомлень AES-GCM із підтримкою читання старого формату. Ключ походить із константи застосунку й ID чату; ця схема не забезпечує наскрізного шифрування між користувачами. */
+
 /**
  * Chat message encryption (AES-GCM 256-bit). Payloads look like `enc:<version>:<iv b64>:<ciphertext+tag b64>`:
  *   v2 (written now): key = HKDF-SHA256 of the app constant, salted and bound to the chat id.

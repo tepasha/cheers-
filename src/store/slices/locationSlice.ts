@@ -1,3 +1,5 @@
+/** Поточна позиція для карти й пошуку; зберігає ознаки реального або вибраного місця. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { INITIAL_USER_LOCATION, UserGeoLocation } from '../../services/geoService';
 

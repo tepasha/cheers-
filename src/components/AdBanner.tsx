@@ -1,3 +1,5 @@
+/** Нативні рекламні блоки: готовність SDK і згода визначають доступність реклами, а видимість екрана — монтування банера. */
+
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';

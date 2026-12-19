@@ -1,3 +1,5 @@
+/** Нативний Google Sign-In для Firebase з лінивим завантаженням SDK та повторною автентифікацією. */
+
 import Constants from 'expo-constants';
 import { fetchGoogleBirthday, GOOGLE_BIRTHDAY_SCOPE } from './googleBirthday';
 import { GoogleAuthProvider, reauthenticateWithCredential, signInWithCredential, type Auth, type User, type UserCredential } from 'firebase/auth';

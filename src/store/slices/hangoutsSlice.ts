@@ -1,3 +1,5 @@
+/** Поточні відкриті столики: знімки сервера, оптимістичне створення/приєднання та видалення завершених записів. */
+
 import { createSlice, original, PayloadAction } from '@reduxjs/toolkit';
 import { HangoutAlert } from '../../types';
 import { reuseUnchanged } from '../../utils/reuse';

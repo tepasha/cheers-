@@ -1,3 +1,5 @@
+/** Список видимих розмов, непрочитаних повідомлень і створення групового чату. */
+
 import { dialogs as Alert } from '../services/dialogs';
 import React, { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -158,7 +160,7 @@ const CreateGroupSheet = ({
       <SectionTitle>{tr('Учасники')}</SectionTitle>
       <Text style={[typography.tiny, { marginBottom: spacing.sm }]}>{tr('Максимум учасників у групі: {count}', { count: MAX_GROUP_MEMBERS })}</Text>
       {candidates.length === 0 ? (
-        <Text style={typography.small}>{tr('Поки нікого запросити — людей можна буде додати пізніше.')}</Text>
+        <Text style={typography.small}>{tr('Поки нікого запросити: спершу додайте друзів, а потім створіть групу.')}</Text>
       ) : (
         candidates.map((c) => {
           const on = selected.includes(c.id);

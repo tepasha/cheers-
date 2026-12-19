@@ -1,3 +1,5 @@
+/** Межі React-помилок для застосунку й окремих екранів: показують сторінку відновлення та дають повторно змонтувати вміст. */
+
 import React from 'react';
 import { tr } from '../services/i18nService';
 import { useAppSelector } from '../store/hooks';

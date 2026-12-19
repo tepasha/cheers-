@@ -1,3 +1,5 @@
+/** Підписка на повідомлення відкритого чату з очищенням під час зміни чату або сесії. */
+
 import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useStore } from 'react-redux';

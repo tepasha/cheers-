@@ -1,3 +1,5 @@
+/** Перевірка належності координат території Росії за локальними полігонами; використовується територіальним блокуванням. */
+
 import boundary from '../data/russiaBoundary.json';
 
 /** Offline country polygons; never infer a border from the phone's chosen timezone. */

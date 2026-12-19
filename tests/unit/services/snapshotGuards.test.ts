@@ -1,3 +1,5 @@
+/** Тести: Стійкість справжніх обробників Firestore до пошкоджених документів і винятків споживача. */
+
 /**
  * Firestore runs snapshot callbacks from a timer: an exception thrown there is uncaught and closes a release build.
  * These tests feed the REAL listeners of firestoreSyncService with malformed documents and check that they neither

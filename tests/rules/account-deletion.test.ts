@@ -1,3 +1,5 @@
+/** Тести: Видалення акаунта в емуляторі: очищення пов’язаних документів і повторюваність операції. */
+
 /**
  * Account deletion end to end on the emulator: the REAL client builds a world (profile, private data, a block,
  * favorites, a device, own table and meetup, a seat at someone else's table, an RSVP to someone else's meetup, a DM and

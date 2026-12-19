@@ -1,3 +1,5 @@
+/** Обробляє завершення столиків і зустрічей, сповіщає учасників та дає господарю поновити столик. */
+
 import type { AppThunk } from '../hooks';
 import type { HangoutAlert } from '../../types';
 import { expiredHangoutsPruned, hangoutPublished, hangoutsSynced } from '../slices/hangoutsSlice';
@@ -75,6 +77,7 @@ export const renewHangout =
     }
   };
 
+/** Прибирає підтверджене сповіщення про завершення конкретного столика. */
 export const acknowledgeEndedTable =
   (tableId: string): AppThunk =>
   (dispatch) => {

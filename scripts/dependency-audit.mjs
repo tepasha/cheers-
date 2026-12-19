@@ -1,3 +1,5 @@
+/** CI-перевірка залежностей: аналізує npm audit і контрольовані винятки та завершується помилкою при неприпустимих результатах. */
+
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

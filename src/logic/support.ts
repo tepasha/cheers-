@@ -1,3 +1,5 @@
+/** Перевірка контактів підтримки з конфігурації та формування посилань для звернення. */
+
 /**
  * Support contacts from `extra.support` (SUPPORT_EMAIL, SUPPORT_URL, DONATION_URL in app.config.ts). Only well-formed
  * values are kept: a bad variable hides its button instead of opening a broken link.

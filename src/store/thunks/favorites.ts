@@ -1,3 +1,5 @@
+/** Збереження й видалення улюблених закладів через локальний стан та хмарну синхронізацію. */
+
 import { FavoriteVenueItem } from '../../types';
 import type { AppThunk } from '../hooks';
 import { favoriteRemoved, favoriteSaved, favoritesReplaced } from '../slices/favoritesSlice';
@@ -6,6 +8,7 @@ import { analyticsService } from '../../services/analyticsService';
 import { sounds } from '../../services/soundService';
 import { queueSync } from './outbox';
 
+/** Зберігає заклад у локальному списку та планує хмарне збереження поточного користувача. */
 export const saveFavoriteVenue =
   (venue: FavoriteVenueItem): AppThunk =>
   (dispatch, getState) => {
@@ -16,6 +19,7 @@ export const saveFavoriteVenue =
     dispatch(queueSync('saveFavoriteVenue', `favorite:${venue.id}`, [getState().auth.user.id, toSave]));
   };
 
+/** Видаляє заклад локально та ставить відповідну хмарну зміну в чергу. */
 export const removeFavoriteVenue =
   (venueId: string): AppThunk =>
   (dispatch, getState) => {

@@ -1,3 +1,5 @@
+/** Сценарії запланованих зустрічей: створення, запрошення, участь і скасування з локальними змінами та синхронізацією. */
+
 import { queueSync } from './outbox';
 import { BuddyProfile, GroupMeetup } from '../../types';
 import type { AppThunk } from '../hooks';
@@ -20,6 +22,7 @@ import { trFor } from './lang';
 const findMeetup = (getState: () => { meetups: { items: GroupMeetup[] } }, id: string) =>
   getState().meetups.items.find((m) => m.id === id);
 
+/** Одразу показує створену подію, нараховує бонус і ставить хмарний запис у чергу. */
 export const createMeetup =
   (params: Omit<CreateMeetupInput, 'creatorId' | 'creatorName' | 'creatorAvatar'>): AppThunk<GroupMeetup> =>
   (dispatch, getState) => {
@@ -50,6 +53,7 @@ export const createMeetup =
     return meetup;
   };
 
+/** Додає нові запрошення лише від організатора; повертає кількість фактично доданих людей. */
 export const inviteToMeetup =
   (meetupId: string, buddies: BuddyProfile[]): AppThunk<number> =>
   (dispatch, getState) => {
@@ -114,6 +118,7 @@ export const joinMeetup =
     return true;
   };
 
+/** Прибирає власну участь локально та ставить у чергу видалення лише власного RSVP. */
 export const leaveMeetup =
   (meetupId: string): AppThunk =>
   (dispatch, getState) => {
@@ -127,6 +132,7 @@ export const leaveMeetup =
     dispatch(queueSync('setMeetupParticipation', 'rsvp:' + meetupId, [meetupId, myId, null]));
   };
 
+/** Організатор скасовує подію один раз; бонус за створення повертається, щоб цикл створення/скасування не накопичував XP. */
 export const cancelMeetup =
   (meetupId: string): AppThunk =>
   (dispatch, getState) => {

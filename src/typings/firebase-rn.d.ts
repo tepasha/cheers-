@@ -1,3 +1,5 @@
+/** Доповнення типів Firebase Auth для React Native, де доступне нативне збереження сесії. */
+
 import type { Persistence } from 'firebase/auth';
 
 // Metro resolves `firebase/auth` through the "react-native" export condition, which ships

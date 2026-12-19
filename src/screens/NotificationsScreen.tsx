@@ -1,3 +1,5 @@
+/** Локальний журнал сповіщень: прочитання, очищення та перехід до пов’язаного екрана. */
+
 import React from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

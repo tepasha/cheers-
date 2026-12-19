@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/** Наповнює демонстраційне середовище тестовими акаунтами та даними для перевірки інтерфейсу й знімків екрана. */
+
 /**
  * Fills the LOCAL Firebase emulators (`npm run emulators:demo`) with invented demo data for store screenshots and
  * manual testing: a signed-up, verified, 21+ demo account, people nearby in central Kyiv, live tables, meetups and

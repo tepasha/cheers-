@@ -1,3 +1,5 @@
+/** Тести: Перевірка токенів і читання посилання на чат зі сповіщення. */
+
 import { describe, expect, it } from 'vitest';
 import { deviceIdFor, isExpoPushToken } from '../../../src/logic/push';
 

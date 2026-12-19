@@ -1,3 +1,5 @@
+/** Екран екстрених дій: дзвінки, поради безпеки й можливість заблокувати співрозмовника. */
+
 import React, { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';

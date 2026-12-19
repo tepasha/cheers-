@@ -1,3 +1,5 @@
+/** Відображає запити сервісу діалогів усередині дерева React та обробляє вибір кнопок. */
+
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { bindDialogs, type DialogRequest } from '../services/dialogs';

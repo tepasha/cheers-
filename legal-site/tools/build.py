@@ -1,3 +1,5 @@
+# Генерує публічні юридичні HTML-сторінки з Markdown-документів; зміни оформлення вносяться в цей генератор.
+
 """Builds the public legal pages (privacy, terms, account deletion) from docs/store/*.md into legal-site/public.
 
 Run from the repo root:  .venv-store/bin/python legal-site/tools/build.py   (needs `pip install markdown`)

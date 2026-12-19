@@ -1,3 +1,5 @@
+/** Конфігурація юніт-тестів: відокремлює перевірки логіки від тестів правил Firestore в емуляторі. */
+
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 

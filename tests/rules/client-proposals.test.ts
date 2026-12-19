@@ -1,3 +1,5 @@
+/** Тести: Створення пропозицій зустрічей і відповідей через клієнтський сервіс у середовищі емулятора. */
+
 import location from '@/store/slices/locationSlice';
 import outbox from '@/store/slices/outboxSlice';
 /**

@@ -1,3 +1,5 @@
+/** Чиста логіка вставлення рекламних позицій у списки зі стабільними ключами слотів. */
+
 /** Where in-list ads go: a slot after every N cards. Kept sparse so ads never crowd out what people came for. */
 export const HANGOUTS_AD_EVERY = 10;
 export const MEETUPS_AD_EVERY = 5;

@@ -1,3 +1,5 @@
+/** Допоміжні записи квот для тестів правил: відтворюють бюджет операції, який очікують транзакції Firestore. */
+
 import { doc, getDoc, serverTimestamp, type WriteBatch } from 'firebase/firestore';
 import type { RulesTestContext } from '@firebase/rules-unit-testing';
 type Firestore = ReturnType<RulesTestContext['firestore']>;

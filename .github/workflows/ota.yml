@@ -1,3 +1,5 @@
+# Публікує EAS Update для сумісного нативного fingerprint із перевірками цільового каналу.
+
 name: 📡 OTA update (EAS Update)
 
 # Ships JavaScript and asset changes to installed apps without a store review. The runtime version is the native

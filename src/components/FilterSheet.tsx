@@ -1,3 +1,5 @@
+/** Форма фільтрів пошуку людей: керує вибором параметрів і передає їх екрану пошуку. */
+
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Button, Chip, Row, SectionTitle, Sheet } from './ui';

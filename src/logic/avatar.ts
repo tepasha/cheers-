@@ -1,3 +1,5 @@
+/** Перевірка URL аватарів перед завантаженням зображення на пристрої іншого користувача. */
+
 /** Arbitrary profile/message URLs must never make another device contact a tracking endpoint. */
 export function safeAvatarUri(value: string | null | undefined): string | undefined {
   if (!value) return undefined;

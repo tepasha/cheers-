@@ -1,3 +1,5 @@
+/** Каталог тостів із категоріями, копіюванням і надсиланням обраного тексту в чат. */
+
 import React, { useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

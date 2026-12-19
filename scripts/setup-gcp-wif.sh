@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Налаштування Workload Identity Federation для доступу GitHub Actions до Google Cloud без довготривалого JSON-ключа.
+
 # Налаштовує Workload Identity Federation для GitHub Actions (deploy-backend.yml).
 # Запуск у Google Cloud Shell (або локально з gcloud під обліковим записом з правами owner):
 #   bash setup-gcp-wif.sh                                   # Firebase-проєкт за замовчуванням

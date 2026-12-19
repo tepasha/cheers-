@@ -1,3 +1,5 @@
+/** Спільні властивості мобільного й вебполя дати/часу, включно з межами допустимих дат. */
+
 export interface DateTimeFieldProps {
   label: string;
   value: string;

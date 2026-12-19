@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/** Запускає локальні Firebase-емулятори для демонстраційного проєкту й готує потрібну конфігурацію Functions. */
+
 /**
  * Starts the local Auth + Firestore + Functions emulators for the offline `demo-budmo` project (firebase.demo.json).
  * Then: `npm run seed:demo`, and start the app with FIREBASE_EMULATOR_HOST set (see docs/expo-testing.md).

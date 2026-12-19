@@ -1,3 +1,5 @@
+/** Тести: Переходи Redux-стану, злиття хмарних змін, похідні селектори й очищення даних сесії. */
+
 import outbox from '@/store/slices/outboxSlice';
 import { describe, it, expect } from 'vitest';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';

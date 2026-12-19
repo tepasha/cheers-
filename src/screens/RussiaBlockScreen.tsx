@@ -1,3 +1,5 @@
+/** Екран територіального обмеження, який має пріоритет над авторизацією та основною навігацією. */
+
 import React from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

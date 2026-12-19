@@ -1,7 +1,11 @@
+/** Перетворення текстового значення форми на Date для пікера з резервним значенням і межами дат. */
+
 import { formatDateInput, parseDateInput, parseTimeInput } from './dateInput';
 
+/** Відкидає час у локальному часовому поясі для порівняння календарних дат. */
 export const calendarDay = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
+/** Для часу зберігає дату fallback; для дати розбирає текст і затискає результат між календарними межами. */
 export function pickerValue(
   value: string,
   mode: 'date' | 'time',
@@ -22,6 +26,7 @@ export function pickerValue(
   return date;
 }
 
+/** Повертає текстовий формат форми: ДД.ММ.РРРР для дати або ГГ:ХХ для часу. */
 export function formatPickerValue(date: Date, mode: 'date' | 'time'): string {
   return mode === 'date'
     ? formatDateInput(date)

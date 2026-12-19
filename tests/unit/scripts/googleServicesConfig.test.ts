@@ -1,3 +1,5 @@
+/** Тести: Пошук конфігурації Google Services у локальному середовищі та на EAS worker. */
+
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

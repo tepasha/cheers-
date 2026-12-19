@@ -1,3 +1,5 @@
+/** Запит дати народження й згоди з умовами перед серверним завершенням реєстрації. */
+
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

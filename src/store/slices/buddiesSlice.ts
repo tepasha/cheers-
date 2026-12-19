@@ -1,3 +1,5 @@
+/** Живий список профілів людей; похідні відстані й ознаки дружби обчислюють селектори. */
+
 import { createSlice, original, PayloadAction } from '@reduxjs/toolkit';
 import { BuddyProfile } from '../../types';
 import { reuseUnchanged } from '../../utils/reuse';

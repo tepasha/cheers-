@@ -1,3 +1,5 @@
+/** Запис зустрічі у файл .ics та відкриття системного меню поширення для імпорту в календар. */
+
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { AppLanguage, GroupMeetup } from '../types';

@@ -1,3 +1,5 @@
+/** Ініціалізація Firebase Auth, іменованої Firestore та Functions із конфігурації Expo; окремо підключає локальні емулятори в розробці. */
+
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { initializeAuth, getAuth, getReactNativePersistence, connectAuthEmulator, type Auth } from 'firebase/auth';
 import { initializeFirestore, getFirestore, connectFirestoreEmulator, doc, getDocFromServer, type Firestore } from 'firebase/firestore';

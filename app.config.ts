@@ -1,3 +1,5 @@
+/** Динамічна конфігурація Expo: переносить змінні середовища в налаштування збірки й перевіряє обов’язкові параметри релізу. */
+
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { ConfigContext, ExpoConfig } from 'expo/config';

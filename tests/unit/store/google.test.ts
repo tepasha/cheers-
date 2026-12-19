@@ -1,3 +1,5 @@
+/** Тести: Відновлення провайдерського акаунта, дата народження та обмеження доступу 21+. */
+
 import outbox from '@/store/slices/outboxSlice';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';

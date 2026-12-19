@@ -1,3 +1,5 @@
+/** Тести: Перевірки змінних середовища й метаданих релізу на коректних і помилкових наборах. */
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   PLATFORM_ENV,

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/** Перевірки готовності релізу: конфігурація, змінні середовища, метадані сторів і обмеження запуску релізних сценаріїв. */
+
 /**
  * Pre-release checks, run by CI before any store build and by hand before tagging:
  *   node scripts/release-check.mjs --tag v1.2.0   the tag must equal the app version (app.json == package.json)

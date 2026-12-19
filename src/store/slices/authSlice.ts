@@ -1,3 +1,5 @@
+/** Локальний стан акаунта й часу сесії; віддзеркалює авторизацію Firebase та зміни профілю. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { AuthUser } from '../../types';
 import { createGuestUser, isSessionValid, SESSION_DURATION_MS } from '../../logic/session';

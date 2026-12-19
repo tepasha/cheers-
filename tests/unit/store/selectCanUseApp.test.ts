@@ -1,3 +1,5 @@
+/** Тести: Єдина умова доступу до спільних даних: вхід, підтверджена пошта та допустимий вік. */
+
 import { describe, expect, it } from 'vitest';
 import { selectCanUseApp } from '@/store/selectors';
 import { createGuestUser, createUser } from '@/logic/session';

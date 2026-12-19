@@ -1,3 +1,5 @@
+/** Адаптери Admin SDK для push, очищення й видалення акаунтів; відокремлюють доступ до Firestore від тестованої логіки. */
+
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { FieldPath, FieldValue, getFirestore, type DocumentReference, type Firestore } from 'firebase-admin/firestore';
 import type { Auth } from 'firebase-admin/auth';

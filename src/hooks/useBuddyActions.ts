@@ -1,3 +1,5 @@
+/** Спільні дії з профілем людини для пошуку, друзів та інших списків: чат, дружба й тост. */
+
 import { useMemo } from 'react';
 import { useTr } from './useT';
 import { useNavigation } from '@react-navigation/native';

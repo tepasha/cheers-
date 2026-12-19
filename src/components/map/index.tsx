@@ -1,3 +1,5 @@
+/** Нативний адаптер карти: експортує компоненти react-native-maps і стиль, потрібні MapScreen. */
+
 /**
  * The map pieces MapScreen needs. On iOS / Android they are react-native-maps; in the browser (Expo web, the AI Studio
  * preview) index.web.tsx supplies a list-based stand-in, because react-native-maps needs native modules and crashes

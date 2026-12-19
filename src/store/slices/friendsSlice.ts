@@ -1,3 +1,5 @@
+/** Локальний список друзів із додаванням та видаленням за ідентифікатором профілю. */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { personalDataReset, identityRedacted } from '../actions';
 import { BuddyProfile } from '../../types';

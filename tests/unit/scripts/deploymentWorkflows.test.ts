@@ -1,3 +1,5 @@
+/** Тести: Структурні гарантії CI та релізних workflow, які запобігають обходу перевірок. */
+
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';

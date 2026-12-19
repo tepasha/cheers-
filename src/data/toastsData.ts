@@ -1,3 +1,5 @@
+/** Каталог тостів із категоріями та вибором випадкового запису; використовується екраном тостів і чатами. */
+
 import { ph } from '../services/i18nService';
 export interface ToastItem {
   id: string;

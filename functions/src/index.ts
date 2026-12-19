@@ -1,3 +1,5 @@
+/** Точки входу Cloud Functions: callable-операції, тригери Firestore та заплановані завдання для іменованої бази. */
+
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -13,6 +15,7 @@ import { adultAge, rateLimit, TERMS_VERSION } from './access';
 import { discoverPeople, getPublicProfile } from './discovery';
 import { checkPushReceipts } from './receipts';
 
+/** Довіряє підтвердженню пошти й віку лише з токена Firebase Auth; клієнтський профіль не замінює ці claims. */
 const requireEligible = (auth: { uid: string; token: Record<string, unknown> } | undefined) => {
   if (!auth) throw new HttpsError('unauthenticated', 'Sign in first');
   if (auth.token.email_verified !== true || auth.token.age_21 !== true) throw new HttpsError('permission-denied', 'Complete onboarding first');
@@ -62,6 +65,7 @@ export const completeOnboarding = onCall(async (request) => {
   return { age, termsVersion: TERMS_VERSION };
 });
 
+/** Callable пошуку: перевіряє доступ, квоту й бан до читання сусідніх профілів. */
 export const discoverNearby = onCall(async (request) => {
   const uid = requireEligible(request.auth);
   const db = getFirestore(DATABASE_ID.value());
@@ -70,6 +74,7 @@ export const discoverNearby = onCall(async (request) => {
   return discoverPeople(db, uid, request.data?.lat, request.data?.lng);
 });
 
+/** Callable окремого профілю: перевіряє доступ і квоту та повертає лише серверну публічну проєкцію. */
 export const publicUserProfile = onCall(async (request) => {
   const uid = requireEligible(request.auth);
   const db = getFirestore(DATABASE_ID.value());
@@ -78,6 +83,7 @@ export const publicUserProfile = onCall(async (request) => {
   return getPublicProfile(db, uid, request.data?.userId);
 });
 
+/** Створення документа повідомлення запускає push іншим учасникам; зашифрований текст до push не передається. */
 export const onChatMessage = onDocumentCreated(
   { document: 'chats/{chatId}/messages/{messageId}', database: DATABASE_ID },
   async (event) => {
@@ -109,6 +115,7 @@ export const cleanupExpiredContent = onSchedule({ schedule: 'every 60 minutes', 
   console.log('cleanup', result);
 });
 
+/** Періодично звіряє квитки Expo з остаточним результатом доставки й очищає мертві токени. */
 export const reconcilePushReceipts = onSchedule('every 15 minutes', async () => {
   console.log('push receipts', await checkPushReceipts(getFirestore(DATABASE_ID.value()), expoAccessToken()));
 });
@@ -120,6 +127,7 @@ export const onAbuseReport = onDocumentCreated({ document: 'reports/{reportId}',
   console.warn('moderation.report.pending', { reportId: event.params.reportId, category: report.category, targetType: report.targetType });
 });
 
+/** Шукає скарги, що очікують понад добу, та записує кількість у журнал для контролю модерації. */
 export const monitorModerationQueue = onSchedule('every 60 minutes', async () => {
   const db = getFirestore(DATABASE_ID.value());
   const pending = await db.collection('reports').where('status', '==', 'pending').limit(200).get();

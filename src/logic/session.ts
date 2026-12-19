@@ -1,3 +1,5 @@
+/** Правила сесії, мінімального віку й облікових даних; створення локального представлення користувача. */
+
 import { AuthUser } from '../types';
 import { calculateAge } from '../utils/ageUtils';
 import { LOCALE_BY_LANG, ph, tr } from '../services/i18nService';
@@ -19,6 +21,7 @@ export function checkAge(birthIso: string | null | undefined, now = new Date()):
   return age >= MIN_AGE ? 'ok' : 'too_young';
 }
 
+/** Створює початковий профіль гостя без активної сесії; не створює акаунт Firebase. */
 export function createGuestUser(): AuthUser {
   return {
     id: `guest_${Math.random().toString(36).substring(2, 9)}`,
@@ -70,12 +73,14 @@ export function createUser(
   };
 }
 
+/** Сесія чинна лише для користувача, який увійшов, і до настання її збереженого строку завершення. */
 export function isSessionValid(user: AuthUser, now = Date.now()): boolean {
   if (!user.isLoggedIn) return false;
   if (!user.sessionExpiresAt) return true;
   return now < user.sessionExpiresAt;
 }
 
+/** Локалізований підпис залишку сесії; використовується для відображення, а не як перевірка доступу. */
 export function formatRemainingSession(expiresAt: number | undefined, now = Date.now(), lang: AppLanguage = 'uk'): string {
   if (!expiresAt) return tr('{hours} год', lang, { hours: SESSION_DURATION_HOURS });
   const diff = expiresAt - now;

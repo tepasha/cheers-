@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/** Інструмент оператора для перегляду скарг і явного виконання модераторських дій через Admin SDK. */
+
 // Admin SDK operator tool. Reading is the default; actions require an explicit report ID and --execute.
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';

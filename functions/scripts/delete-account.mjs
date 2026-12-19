@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/** Операторський запуск видалення акаунта через серверну логіку. Скрипт змінює реальні дані одразу; запуск потребує підтвердження власника. */
+
 /**
  * Deletes an account on request (e-mail to support from someone who no longer has the app: Google Play account
  * deletion policy). Runs exactly the same code as the in-app deletion (lib/account.js), as an operator.

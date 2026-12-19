@@ -1,3 +1,5 @@
+/** Форми входу й реєстрації та вибір провайдера авторизації; відображає результати операцій Firebase. */
+
 import React, { useEffect, useMemo, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';

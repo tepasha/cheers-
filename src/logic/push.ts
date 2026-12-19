@@ -1,3 +1,5 @@
+/** Чисті перевірки Expo push-токенів, формування ID пристрою та читання цільового чату зі сповіщення. */
+
 /** Pure helpers for push registration (no native modules, so they run in unit tests) */
 
 const TOKEN_PATTERN = /^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,60}\]$/;

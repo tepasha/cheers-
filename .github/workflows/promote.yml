@@ -1,3 +1,5 @@
+# Ручний перехід перевіреної збірки до сторів із захистом середовища store-release.
+
 name: 📣 Promote to production (stores)
 
 # Takes an already tested build out to real users. Always started by hand and held by the GitHub Environment

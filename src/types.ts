@@ -1,3 +1,5 @@
+/** Спільні типи предметної області: профілі, чати, столики, зустрічі, налаштування та безпека. Дані із зовнішніх джерел додатково перевіряються під час читання. */
+
 export type DrinkType = 
   | 'beer' 
   | 'craft' 
@@ -25,6 +27,7 @@ export type MoodType =
   | 'deep_philosophy' 
   | 'live_music';
 
+/** Профіль для відображення людини; містить також похідні поля відстані та дружби. */
 export interface BuddyProfile {
   id: string;
   name: string;
@@ -61,6 +64,7 @@ export interface BuddyProfile {
   friendSince?: string;
 }
 
+/** Мінімальні дані учасника для відображення у груповій розмові. */
 export interface ChatParticipant {
   id: string;
   name: string;
@@ -69,6 +73,7 @@ export interface ChatParticipant {
   role?: 'admin' | 'member';
 }
 
+/** Локальне повідомлення з типом вмісту, метаданими доставки та необов’язковим зашифрованим payload. */
 export interface Message {
   id: string;
   chatId: string;
@@ -98,6 +103,7 @@ export interface Message {
   };
 }
 
+/** Локальна розмова з учасниками, історією й лічильником непрочитаного. */
 export interface ChatThread {
   id: string;
   buddy: BuddyProfile;
@@ -121,6 +127,7 @@ export interface ChatThread {
   lastReadMessageId?: string;
 }
 
+/** Відкритий столик з автором, місцями та строком завершення. */
 export interface HangoutAlert {
   id: string;
   userId: string;
@@ -144,6 +151,7 @@ export interface HangoutAlert {
   joinedUsers?: string[];
 }
 
+/** Участь або запрошення конкретного користувача до запланованої зустрічі. */
 export interface MeetupParticipant {
   userId: string;
   userName: string;
@@ -153,6 +161,7 @@ export interface MeetupParticipant {
   joinedAt?: string;
 }
 
+/** Запланована подія з організатором, місцем, датою та учасниками. */
 export interface GroupMeetup {
   id: string;
   title: string;
@@ -179,6 +188,7 @@ export interface GroupMeetup {
   topicTag?: string;
 }
 
+/** Обрані умови пошуку людей і текст пошукового запиту. */
 export interface FilterSettings {
   maxDistance: number;
   drinks: DrinkType[];
@@ -194,6 +204,7 @@ export type DeviceMode = 'iphone' | 'android' | 'fluid';
 
 export type AppLanguage = 'uk' | 'en';
 
+/** Код мови та її підписи для вибору в інтерфейсі. */
 export interface LanguageMeta {
   code: AppLanguage;
   name: string;
@@ -202,6 +213,7 @@ export interface LanguageMeta {
   regionHint: string;
 }
 
+/** Результат перевірки територіального обмеження з поясненням для екрана блокування. */
 export interface GeoBlockInfo {
   isBlocked: boolean;
   reason: string;
@@ -209,6 +221,7 @@ export interface GeoBlockInfo {
   detectedTimezone?: string;
 }
 
+/** Локальне представлення акаунта й сесії; авторитетне джерело входу — Firebase Auth. */
 export interface AuthUser {
   id: string;
   name: string;
@@ -233,6 +246,7 @@ export interface AuthUser {
   paymentRule?: PaymentEtiquette;
 }
 
+/** Збережений заклад, прив’язаний до локального списку користувача. */
 export interface FavoriteVenueItem {
   id: string;
   name: string;
@@ -255,6 +269,7 @@ export type PushNotificationType =
   | 'safety_alert'
   | 'system';
 
+/** Запис локального журналу сповіщень із контекстом для переходу. */
 export interface PushNotificationItem {
   id: string;
   type: PushNotificationType;
@@ -274,6 +289,7 @@ export interface PushNotificationItem {
   actionText?: string;
 }
 
+/** Налаштування показу та категорій сповіщень користувача. */
 export interface PushNotificationSettings {
   soundEnabled: boolean;
   bannerEnabled: boolean;
@@ -285,6 +301,7 @@ export interface PushNotificationSettings {
   promptShown?: boolean;
 }
 
+/** Опис рівня та порогу XP, потрібного для його досягнення. */
 export interface UserLevelInfo {
   level: number;
   title: string;
@@ -294,6 +311,7 @@ export interface UserLevelInfo {
   perk: string;
 }
 
+/** Запис активності, за яку розраховується винагорода користувача. */
 export interface UserCheckInRecord {
   id: string;
   barName: string;
@@ -305,6 +323,7 @@ export interface UserCheckInRecord {
   type: 'bar_visit' | 'hangout_join' | 'cheers_toast' | 'meetup_proposal';
 }
 
+/** Опис досягнення й поточний стан його відкриття. */
 export interface AchievementItem {
   id: string;
   title: string;
@@ -315,6 +334,7 @@ export interface AchievementItem {
   xpReward: number;
 }
 
+/** Прогрес одного користувача: XP, активності та відкриті досягнення. */
 export interface UserGamificationState {
   xp: number;
   level: number;
@@ -334,6 +354,7 @@ export type ReportCategory =
 
 export type ReportTargetType = 'profile' | 'hangout' | 'checkin' | 'chat' | 'group_meetup';
 
+/** Скарга для модераторів із ціллю, категорією й контекстом подання. */
 export interface UserReport {
   id: string;
   reporterId: string;
@@ -351,6 +372,7 @@ export interface UserReport {
   status: 'pending' | 'resolved' | 'dismissed';
 }
 
+/** Запис блокування з даними профілю для локального списку безпеки. */
 export interface BlockedUserRecord {
   userId: string;
   userName: string;

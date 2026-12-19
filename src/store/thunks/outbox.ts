@@ -1,3 +1,5 @@
+/** Виконавець відкладених записів: працює в межах поточної сесії, послідовно надсилає зміни й планує повтори тимчасових помилок. */
+
 import type { AppThunk } from '../hooks';
 import { firestoreSyncService } from '../../services/firestoreSyncService';
 import { captureSession } from '../sessionGuard';
@@ -7,8 +9,10 @@ import type { Message } from '../../types';
 import { pushNotification } from './notifications';
 import { trFor } from './lang';
 
+// getState стабільний для кожного store: WeakSet не дає двом виконавцям дублювати роботу.
 const running = new WeakSet<object>();
 let sequence = 0;
+/** Додає або замінює завдання поточного власника за ключем ресурсу. false означає, що запис не прийнято до черги. */
 export const queueSync = (method: SyncMethod, key: string, args: unknown[], message?: SyncJob['message']): AppThunk<boolean> => (dispatch, getState) => {
   const state = getState();
   if (!state.auth.user.isLoggedIn) return false;
@@ -23,6 +27,7 @@ export const queueSync = (method: SyncMethod, key: string, args: unknown[], mess
   return true;
 };
 
+/** Один виконавець на store надсилає готові завдання. Після зміни сесії його результати не застосовуються до нового входу. */
 export const flushOutbox = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
   if (running.has(getState)) return;
   const current = captureSession(getState);
@@ -38,6 +43,7 @@ export const flushOutbox = (): AppThunk<Promise<void>> => async (dispatch, getSt
       let timer: ReturnType<typeof setTimeout> | undefined;
       try {
         const method = firestoreSyncService[job.method] as (...args: unknown[]) => Promise<unknown>;
+        // Таймаут завершує очікування, але не скасовує запит SDK: повтор має враховувати можливе пізнє виконання.
         const result = await Promise.race([
           method(...job.args),
           new Promise<never>((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('Timed out'), { code: 'unavailable' })), 15000); }),
@@ -54,6 +60,7 @@ export const flushOutbox = (): AppThunk<Promise<void>> => async (dispatch, getSt
       } catch (error) {
         if (!current()) return;
         const code = String((error as { code?: unknown })?.code ?? '');
+        // Відмови правил і помилки вводу потребують явного повтору; тимчасові збої отримують експоненційну затримку.
         const permanent = /permission-denied|invalid-argument|not-found|already-exists/.test(code) || attempts >= 5;
         dispatch(syncChanged({ id: job.id, status: permanent ? 'failed' : 'queued', nextAt: Date.now() + Math.min(60000, 2000 * 2 ** attempts) }));
         if (job.message) dispatch(messageDeliveryChanged({ ...job.message, status: permanent ? 'failed' : 'queued' }));
@@ -69,4 +76,5 @@ export const flushOutbox = (): AppThunk<Promise<void>> => async (dispatch, getSt
   } finally { running.delete(getState); }
 };
 
+/** Явна повторна спроба скидає лічильники та затримки завдань і запускає обробку черги. */
 export const retryOutbox = (): AppThunk => (dispatch) => { dispatch(syncRetried()); void dispatch(flushOutbox()); };

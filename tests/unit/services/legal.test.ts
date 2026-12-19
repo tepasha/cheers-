@@ -1,3 +1,5 @@
+/** Тести: Перевірка юридичних URL і приховування неприпустимих посилань. */
+
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('expo-constants', () => ({ default: { expoConfig: { extra: { legal: { privacyPolicyUrl: 'https://example.com/privacy', termsUrl: 'javascript:alert(1)' } } } } }));

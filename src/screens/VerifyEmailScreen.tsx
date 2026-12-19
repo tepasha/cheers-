@@ -1,3 +1,5 @@
+/** Підтвердження електронної пошти: повторне надсилання листа та оновлення стану перевірки. */
+
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

@@ -1,3 +1,5 @@
+/** Вибирає доступний екран за територією, станом авторизації, підтвердженням пошти та віку. Основні вкладки монтуються після проходження перевірок доступу. */
+
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { BottomTabBar, createBottomTabNavigator } from '@react-navigation/bottom-tabs';

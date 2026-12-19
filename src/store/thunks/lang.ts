@@ -1,3 +1,5 @@
+/** Перекладач для Redux-дій: фіксує поточну мову під час створення тексту повідомлення. */
+
 import type { RootState } from '../index';
 import { tr as translate, type TrParams } from '../../services/i18nService';
 

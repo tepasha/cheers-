@@ -1,3 +1,5 @@
+/** Тести: Оновлення часу за таймером і коректне очищення хука. */
+
 import { createElement } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';

@@ -1,3 +1,5 @@
+/** Картка, плитка й деталі профілю людини. Дії передаються зовні, щоб різні списки використовували однакові сценарії взаємодії. */
+
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar, Badge, Button, Card, Icon, IconButton, Row, Sheet } from './ui';

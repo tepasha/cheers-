@@ -1,3 +1,5 @@
+/** Похідні дані Redux для інтерфейсу й перевірки доступу: видимі профілі, чати, лічильники та відфільтровані списки. */
+
 import { createSelector } from '@reduxjs/toolkit';
 import type { RootState } from './index';
 import { BuddyProfile, HangoutAlert, GroupMeetup, UserGamificationState } from '../types';
@@ -10,10 +12,10 @@ import { checkAge } from '../logic/session';
 export const selectUser = (s: RootState) => s.auth.user;
 
 /**
- * The one gate in front of everything that talks to other people: signed in, e-mail verified AND the birth date known
- * and 21 or over. Until all three hold, the app reads nothing about other users and publishes nothing about this one
- * (profile, position, presence, push device) - a first Google sign-in sits on the birth-date screen in that state, and
- * a person who turns out to be too young is removed without ever having been visible. Memoized on its three inputs.
+ * Спільний допуск до читання й публікації соціальних даних: активний вхід, підтверджена
+ * пошта, допустимий вік, відсутність serverEligible=false та територіального блокування.
+ * Під час відновлення сесії serverEligible скидається до перевірки Firebase-токена.
+ * Мемоізація враховує всі п’ять входів, включно з поточною позицією.
  */
 export const selectCanUseApp = createSelector(
   [(s: RootState) => s.auth.user.isLoggedIn, (s: RootState) => s.auth.user.emailVerified, (s: RootState) => s.auth.user.birthDate,
@@ -67,6 +69,7 @@ export const selectBuddies = createSelector(
   }
 );
 
+/** Приховує столики заблокованих авторів і перераховує відстань від поточної позиції перед сортуванням. */
 export const selectHangouts = createSelector(
   [(s: RootState) => s.hangouts.items, selectLocation, selectBlockedIds],
   (items, location, blocked): HangoutAlert[] =>
@@ -80,6 +83,7 @@ export const selectHangouts = createSelector(
       .sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999))
 );
 
+/** Повертає зустрічі, організатори яких не входять до локального списку блокувань. */
 export const selectMeetups = createSelector(
   [(s: RootState) => s.meetups.items, selectBlockedIds],
   (items, blocked): GroupMeetup[] => items.filter((m) => !blocked.has(m.creatorId))
@@ -110,10 +114,12 @@ export const selectUnreadNotificationsCount = createSelector(
   (items) => items.filter((n) => !n.isRead).length
 );
 
+/** Добирає прогрес саме поточного акаунта; за відсутності запису повертає порожній стан. */
 export const selectGamification = (s: RootState): UserGamificationState =>
   s.gamification.byUser[s.auth.user.id] ?? EMPTY_GAMIFICATION_STATE;
 
 export const selectLevelProgress = createSelector([selectGamification], (g) => getLevelInfo(g.xp));
 
+/** Створює селектор однієї розмови за ID; відсутній або невідомий ID дає undefined. */
 export const makeSelectChat = (chatId: string | undefined) => (s: RootState) =>
   chatId ? s.chats.threads.find((t) => t.id === chatId) : undefined;

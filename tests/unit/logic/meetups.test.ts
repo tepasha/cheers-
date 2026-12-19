@@ -1,3 +1,5 @@
+/** Тести: Створення зустрічей, участь, місткість і календарний експорт. */
+
 import { describe, it, expect } from 'vitest';
 import { addInvitees, buildMeetup, cancelMeetup, generateIcsContent, joinMeetup, leaveMeetup } from '@/logic/meetups';
 import { BuddyProfile } from '@/types';

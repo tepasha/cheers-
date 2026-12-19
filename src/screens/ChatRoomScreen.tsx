@@ -1,3 +1,5 @@
+/** Відкрита розмова: історія, надсилання повідомлень, пропозиції зустрічі та дії безпеки. */
+
 import { dialogs as Alert } from '../services/dialogs';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';

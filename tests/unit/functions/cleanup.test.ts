@@ -1,3 +1,5 @@
+/** Тести: Строки зберігання та пакетні ліміти серверного очищення. */
+
 import { describe, expect, it } from 'vitest';
 import { DELETE_BATCH, MAX_DELETES_PER_RUN, MEETUP_RETENTION_MS, cleanupExpired, type CleanupDeps } from '../../../functions/src/lifecycle';
 

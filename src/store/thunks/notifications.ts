@@ -1,3 +1,5 @@
+/** Створення локальних сповіщень, тимчасових банерів і тактильного сигналу для подій застосунку. */
+
 import { PushNotificationItem } from '../../types';
 import type { AppThunk } from '../hooks';
 import { notificationReceived } from '../slices/notificationsSlice';
@@ -10,6 +12,7 @@ export type NewNotification = Omit<PushNotificationItem, 'id' | 'createdAt' | 't
 const BANNER_VISIBLE_MS = 6000;
 let bannerTimer: ReturnType<typeof setTimeout> | null = null;
 
+/** Скасовує таймер приховування та прибирає поточний банер негайно. */
 export const dismissBanner = (): AppThunk => (dispatch) => {
   if (bannerTimer) {
     clearTimeout(bannerTimer);
@@ -45,6 +48,7 @@ export const pushNotification =
     return created;
   };
 
+/** Створює локальне сповіщення господарю про нового гостя столика. */
 export const notifyTableSeat =
   (params: { venueName: string; guestName: string; guestAvatar?: string; hangoutId?: string }): AppThunk =>
   (dispatch, getState) => {
@@ -64,6 +68,7 @@ export const notifyTableSeat =
     );
   };
 
+/** Формує сповіщення про вхідне повідомлення з контекстом відповідної розмови. */
 export const notifyChatMessage =
   (params: { buddyName: string; messageText: string; buddyAvatar?: string; chatId?: string; buddyId?: string }): AppThunk =>
   (dispatch, getState) => {

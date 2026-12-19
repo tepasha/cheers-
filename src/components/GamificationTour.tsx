@@ -1,3 +1,5 @@
+/** Одноразове пояснення рівнів і досвіду; факт перегляду зберігається в налаштуваннях. */
+
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';

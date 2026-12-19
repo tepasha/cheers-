@@ -1,3 +1,5 @@
+/** Правила статичного аналізу TypeScript і React Hooks; згенеровані каталоги виключено з перевірки. */
+
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 

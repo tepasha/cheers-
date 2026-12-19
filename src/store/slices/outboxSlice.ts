@@ -1,3 +1,5 @@
+/** Черга синхронізації з власником, ключем ресурсу, кількістю спроб і станом доставки; переживає перезапуск застосунку. */
+
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { personalDataReset } from '../actions';
 
@@ -12,6 +14,7 @@ const outboxSlice = createSlice({
   name: 'outbox', initialState: { jobs: [] as SyncJob[] },
   reducers: {
     syncQueued(state, action: PayloadAction<SyncJob>) {
+      // Новіша редакція ресурсу замінює попередню лише в межах того самого власника.
       state.jobs = state.jobs.filter((j) => j.owner !== action.payload.owner || j.key !== action.payload.key);
       if (state.jobs.length < OUTBOX_LIMIT) state.jobs.push(action.payload);
     },

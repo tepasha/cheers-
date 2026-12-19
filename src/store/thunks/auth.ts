@@ -1,3 +1,5 @@
+/** Зв’язує Firebase Auth зі станом застосунку: відновлення профілю, перевірка віку, завершення сесії та видалення акаунта. */
+
 import type { User } from 'firebase/auth';
 import type { AppThunk } from '../hooks';
 import { birthDateLookedUp, birthDateLookupStarted, loggedIn, loggedOut, profileUpdated, sessionTouched } from '../slices/authSlice';

@@ -1,3 +1,5 @@
+/** Базові компоненти інтерфейсу: аватари, кнопки, поля, картки та модальні форми зі спільною темою. */
+
 import React from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle,  } from 'react-native';
 import { Image } from 'expo-image';

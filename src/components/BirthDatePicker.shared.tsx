@@ -1,3 +1,5 @@
+/** Спільний вибір дати народження для мобільної та вебверсії; редагує календарну дату для перевірки віку. */
+
 import React from 'react';
 import { DateTimeField } from './DateTimeField';
 import { useTr } from '../hooks/useT';

@@ -1,3 +1,5 @@
+/** Клієнтський шлюз Firestore і callable-функцій: читання, перевірка даних, транзакції та шифрування повідомлень. Контракт використовується також чергою відкладених записів. */
+
 import { ph } from './i18nService';
 import { requireAllowedContent } from '../logic/contentPolicy';
 import {

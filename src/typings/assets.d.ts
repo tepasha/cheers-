@@ -1,3 +1,5 @@
+/** Декларації імпорту графічних ресурсів: пояснюють TypeScript тип значень, які надає Metro. */
+
 declare module '*.png' {
   import type { ImageSourcePropType } from 'react-native';
   const source: ImageSourcePropType;

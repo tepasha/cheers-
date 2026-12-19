@@ -1,3 +1,5 @@
+/** Серверна видача публічних профілів: враховує блокування, модерацію та згоду на поширення координат. */
+
 import type { Firestore } from 'firebase-admin/firestore';
 import { distanceBetween, geohashQueryBounds } from 'geofire-common';
 import { HttpsError } from 'firebase-functions/v2/https';
@@ -15,6 +17,7 @@ export function safeAvatar(value: unknown): string {
   } catch { return ''; }
 }
 
+/** Формує дозволений набір публічних полів. Координати додаються лише за shareLocation та округлюються перед поверненням клієнту. */
 export function publicProfile(id: string, data: FirebaseFirestore.DocumentData) {
   return {
     id, name: safeText(data.name, 60), avatar: safeAvatar(data.avatar), tagline: safeText(data.tagline, 140),
@@ -28,6 +31,7 @@ export function publicProfile(id: string, data: FirebaseFirestore.DocumentData) 
   };
 }
 
+/** Перевіряє ID, блокування в обох напрямках і бан; недоступний профіль повертає як null. */
 export async function getPublicProfile(db: Firestore, uid: string, other: unknown) {
   if (typeof other !== 'string' || !other || other.length > 128 || other.includes('/')) throw new HttpsError('invalid-argument', 'Invalid profile id');
   const [profile, blockedByOther, blockedByMe, banned] = await db.getAll(db.doc(`users/${other}`), db.doc(`users/${other}/blocks/${uid}`), db.doc(`users/${uid}/blocks/${other}`), db.doc(`bannedUsers/${other}`));
@@ -35,11 +39,13 @@ export async function getPublicProfile(db: Firestore, uid: string, other: unknow
   return publicProfile(other, profile.data()!);
 }
 
+/** Об’єднує geohash-діапазони без дублікатів, перевіряє точну відстань і відсіює блокування до вибору 50 найближчих. */
 export async function discoverPeople(db: Firestore, uid: string, lat: unknown, lng: unknown) {
   if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) throw new HttpsError('invalid-argument', 'Invalid coordinates');
   const bounds = geohashQueryBounds([lat, lng], radiusKm * 1000);
   const snaps = await Promise.all(bounds.map(([start, end]) => db.collection('users').orderBy('geohash').startAt(start).endAt(end).limit(100).get()));
   const candidates = new Map<string, FirebaseFirestore.DocumentData>();
+  // Geohash-діапазони можуть перетинатися; Map залишає один профіль на uid.
   snaps.forEach((snap) => snap.forEach((doc) => {
     const d = doc.data();
     if (doc.id !== uid && d.shareLocation === true && typeof d.lat === 'number' && typeof d.lng === 'number' && distanceBetween([lat, lng], [d.lat, d.lng]) <= radiusKm) candidates.set(doc.id, d);

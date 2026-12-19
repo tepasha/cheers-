@@ -1,3 +1,5 @@
+/** Тести: Географічні розрахунки відстані, напрямку та форматування позиції. */
+
 import { describe, it, expect } from 'vitest';
 import { 
   calculateDistanceKm, 

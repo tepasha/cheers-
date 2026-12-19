@@ -1,3 +1,5 @@
+/** Тести: Радіус пошуку, географічний відбір і визначення активності профілів. */
+
 import { describe, expect, it } from 'vitest';
 import {
   INACTIVE_AFTER_MS,

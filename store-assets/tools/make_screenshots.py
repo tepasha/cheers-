@@ -1,3 +1,5 @@
+# Генерує оформлені знімки екранів для сторів із вихідних зображень застосунку.
+
 """Marketing screenshots for the App Store and Google Play, built from real app screens in source-screens/.
 
 Each slide: a headline in the app's amber, a short subline, and the screen in a rounded frame on the app background.

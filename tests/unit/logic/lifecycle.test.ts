@@ -1,3 +1,5 @@
+/** Тести: Межі строків життя столиків/зустрічей і узгодженість серверних констант. */
+
 import { describe, expect, it } from 'vitest';
 import {
   HANGOUT_MAX_TTL_MS,

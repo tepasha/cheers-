@@ -1,3 +1,5 @@
+/** Сторінка помилки з повторною спробою, поверненням додому й копіюванням технічного звіту для підтримки. */
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';

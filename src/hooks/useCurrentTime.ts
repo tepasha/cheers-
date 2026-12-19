@@ -1,3 +1,5 @@
+/** Оновлює поточний час у формах планування, щоб допустимі дати залишались актуальними. */
+
 import { useEffect, useState } from 'react';
 
 /** Keeps scheduling forms current while they stay open, including across midnight. */

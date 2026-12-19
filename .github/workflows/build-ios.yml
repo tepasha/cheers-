@@ -1,3 +1,5 @@
+# Збирає iOS у EAS після CI та перевірок параметрів релізу.
+
 name: 🍏 iOS build (reusable)
 
 # Called by release.yml (manual), or started by hand. EAS builds in the cloud (no macOS runner).

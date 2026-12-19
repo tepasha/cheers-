@@ -1,3 +1,5 @@
+/** Єдині кольори, відступи, радіуси й текстові стилі для темного оформлення інтерфейсу. */
+
 import { StyleSheet } from 'react-native';
 
 /** Dark "night bar" palette (neutral + amber), matching the former Tailwind design */

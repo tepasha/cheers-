@@ -1,3 +1,5 @@
+/** Тести: Узгодженість довідників напоїв, настроїв та інших метаданих інтерфейсу. */
+
 import { describe, it, expect } from 'vitest';
 import { 
   DRINK_METADATA, 

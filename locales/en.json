@@ -2,5 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Cheers!",
     "NSLocationWhenInUseUsageDescription": "Cheers! uses your location while the app is open to show people and tables nearby. Others only see an approximate area, and only if you turn it on."
+  },
+  "android": {
+    "app_name": "Cheers!"
   }
 }

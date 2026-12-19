@@ -1,3 +1,5 @@
+/** Нативний вхід і повторна автентифікація Apple для Firebase; nonce пов’язує відповідь провайдера з поточним запитом. */
+
 import { Platform } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';

@@ -1,3 +1,5 @@
+# Готує іконки й графічні матеріали сторів у потрібних розмірах.
+
 """Store icons and the Google Play feature graphic, built from assets/icon.png.
 
 Run from the repo root with Pillow installed:  python store-assets/tools/make_icons.py

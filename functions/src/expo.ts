@@ -1,3 +1,5 @@
+/** HTTP-адаптер Expo Push API: відправляє пакет і перевіряє відповідність отриманих квитків повідомленням. */
+
 import type { ExpoMessage, ExpoTicket } from './push';
 
 export const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';

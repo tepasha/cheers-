@@ -1,3 +1,5 @@
+/** Список запланованих зустрічей і форми їх створення, участі та запрошення людей. */
+
 import { dialogs as Alert } from '../services/dialogs';
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';

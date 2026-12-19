@@ -1,3 +1,5 @@
+/** Нормалізація кешу після перезапуску: скидає тимчасові ознаки, відновлює чергу та обмежує обсяг локальних списків. */
+
 import type { PersistedState } from 'redux-persist';
 import { detectLanguageFromGeo, SUPPORTED_LANGUAGES } from '../services/i18nService';
 
@@ -10,6 +12,7 @@ export function normalizePersistedState(state: PersistedState): PersistedState {
   if (!state) return state;
   const next = { ...state } as PersistedState & Record<string, unknown>;
   if (record(next.auth) && record(next.auth.user)) {
+    // Кеш не є доказом доступу: claims потрібно знову отримати з актуальної Firebase-сесії.
     next.auth = { ...next.auth, user: { ...next.auth.user, serverEligible: false } };
   }
   // Only Ukrainian and English are offered now: a phone that chose another language falls back to the position rule
@@ -23,6 +26,7 @@ export function normalizePersistedState(state: PersistedState): PersistedState {
     next.settings = { ...next.settings, shareLocation: false };
   }
   if (record(next.outbox) && Array.isArray(next.outbox.jobs)) {
+    // Процес, який виконував sending, уже завершився; повертаємо його завдання до повторюваного стану.
     next.outbox = { jobs: next.outbox.jobs.slice(-200).filter(record).map((job) => ({ ...job, status: job.status === 'sending' ? 'queued' : job.status, nextAt: job.status === 'sending' ? 0 : job.nextAt })) };
   }
   if (record(next.chats) && Array.isArray(next.chats.threads)) {

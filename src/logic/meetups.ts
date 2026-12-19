@@ -1,3 +1,5 @@
+/** Створення й зміни запланованої зустрічі, керування участю та експорт до календаря iCalendar. */
+
 import { ph, tr } from '../services/i18nService';
 import type { AppLanguage } from '../types';
 import { meetupEndsAt } from './lifecycle';
@@ -28,6 +30,7 @@ export interface Attendee {
   userAvatar: string;
 }
 
+/** Створює локальну подію з автором як організатором і розрахованим строком показу. */
 export function buildMeetup(params: CreateMeetupInput, now = Date.now()): GroupMeetup {
   const participants: MeetupParticipant[] = [
     {
@@ -131,10 +134,12 @@ export function joinMeetup(meetup: GroupMeetup, user: Attendee): GroupMeetup | n
   };
 }
 
+/** Повертає нову зустріч без участі вказаного користувача. */
 export function leaveMeetup(meetup: GroupMeetup, userId: string): GroupMeetup {
   return { ...meetup, participants: meetup.participants.filter((p) => p.userId !== userId) };
 }
 
+/** Повертає копію події зі статусом скасування для подальшої синхронізації. */
 export function cancelMeetup(meetup: GroupMeetup): GroupMeetup {
   return { ...meetup, status: 'cancelled' };
 }
@@ -172,6 +177,7 @@ export function generateIcsContent(meetup: GroupMeetup, now = new Date(), lang: 
 /** Firestore shape: participants keyed by uid, so rules can confine each person to their own entry */
 export type CloudMeetup = Omit<GroupMeetup, 'participants'> & { participants: Record<string, MeetupParticipant> };
 
+/** Перетворює масив учасників на мапу за uid, щоб правила Firestore могли обмежити зміну власним записом. */
 export function meetupToCloud(meetup: GroupMeetup): CloudMeetup {
   return {
     ...meetup,

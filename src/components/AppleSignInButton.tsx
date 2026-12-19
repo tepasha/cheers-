@@ -1,3 +1,5 @@
+/** Кнопка авторизації Apple з текстом мовою застосунку; запускає переданий обробник входу. */
+
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';

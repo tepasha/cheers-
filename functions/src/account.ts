@@ -1,3 +1,5 @@
+/** Серверна послідовність видалення акаунта: вимагає свіжого входу, прибирає пов’язані дані й видаляє Firebase Auth наприкінці. */
+
 /**
  * Account deletion (App Store 5.1.1(v), Google Play account deletion policy). It runs on the server because the
  * client cannot do it completely: the rules rightly stop a user from touching other people's documents, yet their
