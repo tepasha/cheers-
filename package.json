@@ -77,7 +77,7 @@
     "@grpc/grpc-js": "1.13.6",
     "uuid": "11.1.1",
     "@expo/fingerprint": {
-      "minimatch": "11.0.9"
+      "minimatch": "11.0.19"
     }
   }
 }
